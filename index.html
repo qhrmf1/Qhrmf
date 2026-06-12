@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="자연어 문장이나 키워드를 입력해 나에게 딱 맞는 스팀 게임을 추천받는 서비스. 스팀 게임 키워드 매칭 마스터!">
+  <title>겜픽 - 스팀 게임 키워드 매칭 마스터</title>
+  
+  <!-- Google Fonts: Outfit (English) & Noto Sans KR (Korean) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* ==========================================================================
+       Steam Game Finder - CSS Design System
+       Theme: Steam Dark Mode with Neon Cyan Highlights & Glassmorphism
+       ========================================================================== */
+
+    :root {
+      --color-bg-deep: #0b0e14;
+      --color-bg-steam-dark: #171a21;
+      --color-bg-steam-navy: #1b2838;
+      --color-bg-steam-blue: #2a475e;
+      --color-accent-blue: #66c0f4;
+      --color-accent-blue-hover: #8fd1f7;
+      --color-accent-glow: rgba(102, 192, 244, 0.4);
+      --color-text-bright: #f3f3f3;
+      --color-text-muted: #c7d5e0;
+      --color-text-darker: #62717e;
+      
+      /* Rating Colors */
+      --color-rating-positive: #66c0f4;
+      --color-rating-mixed: #b9a074;
+      
+      /* Glassmorphism settings */
+      --glass-bg: rgba(23, 26, 33, 0.75);
+      --glass-border: rgba(102, 192, 244, 0.15);
+      --glass-border-focus: rgba(102, 192, 244, 0.45);
+      --glass-blur: blur(16px);
+
+      /* Fonts */
+      --font-title: 'Outfit', 'Noto Sans KR', sans-serif;
+      --font-body: 'Noto Sans KR', sans-serif;
+      
+      /* Grid & Spacing */
+      --spacing-sm: 8px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 40px;
+      --border-radius-sm: 6px;
+      --border-radius-md: 12px;
+      --border-radius-lg: 20px;
+    }
+
+    /* Global Reset & Base */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--color-bg-deep);
+      color: var(--color-text-muted);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Custom Scrollbar (Steam Style) */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--color-bg-deep);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--color-bg-steam-blue);
+      border-radius: var(--border-radius-sm);
+      border: 2px solid var(--color-bg-deep);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-accent-blue);
+    }
+
+    /* Background Ambient Glows */
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+      filter: blur(120px);
+      opacity: 0.25;
+      mix-blend-mode: screen;
+      animation: pulse-glow 15s infinite alternate ease-in-out;
+    }
+
+    .glow-1 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, var(--color-accent-blue) 0%, rgba(0,0,0,0) 70%);
+      top: -10%;
+      left: -10%;
+    }
+
+    .glow-2 {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, #4f3cc9 0%, rgba(0,0,0,0) 70%);
+      bottom: -10%;
+      right: -10%;
+      animation-delay: -5s;
+    }
+
+    .glow-3 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #2d74bb 0%, rgba(0,0,0,0) 70%);
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -10s;
+    }
+
+    @keyframes pulse-glow {
+      0% { transform: scale(1) translate(0px, 0px); opacity: 0.2; }
+      100% { transform: scale(1.15) translate(30px, -20px); opacity: 0.35; }
+    }
+
+    /* App Container Layout */
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 var(--spacing-md);
+    }
+
+    /* Header Styles */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--spacing-lg) 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      cursor: pointer;
+    }
+
+    .logo-icon {
+      font-size: 2rem;
+      color: var(--color-accent-blue);
+      filter: drop-shadow(0 0 8px var(--color-accent-glow));
+      transition: transform 0.4s ease;
+    }
+
+    .logo-area:hover .logo-icon {
+      transform: rotate(360deg);
+    }
+
+    .logo-text {
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1.6rem;
+      letter-spacing: 1px;
+      color: var(--color-text-bright);
+    }
+
+    .logo-sub {
+      color: var(--color-accent-blue);
+      text-shadow: 0 0 10px var(--color-accent-glow);
+    }
+
+    .header-tagline {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--color-text-bright);
+      background: linear-gradient(135deg, rgba(102, 192, 244, 0.1), rgba(102, 192, 244, 0.2));
+      border: 1px solid var(--glass-border);
+      padding: 6px 14px;
+      border-radius: var(--border-radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      text-align: center;
+      padding: var(--spacing-xl) 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 2.8rem;
+      line-height: 1.2;
+      color: var(--color-text-bright);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .hero-title .highlight {
+      background: linear-gradient(90deg, var(--color-accent-blue) 0%, #a2dbff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      position: relative;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      font-weight: 300;
+      line-height: 1.6;
+      max-width: 700px;
+      margin: 0 auto;
+      color: var(--color-text-muted);
+    }
+
+    /* Search Section */
+    .search-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spacing-lg);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .search-bar-container {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 800px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--border-radius-lg);
+      padding: 8px var(--spacing-md);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .search-bar-container:focus-within {
+      border-color: var(--glass-border-focus);
+      box-shadow: 0 0 25px rgba(102, 192, 244, 0.4), 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .search-icon {
+      font-size: 1.4rem;
+      color: var(--color-accent-blue);
+      margin-right: var(--spacing-md);
+    }
+
+    .search-bar-container input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 1.15rem;
+      color: var(--color-text-bright);
+      font-family: var(--font-body);
+      padding: 10px 0;
+      width: 100%;
+    }
+
+    .search-bar-container input::placeholder {
+      color: var(--color-text-darker);
+      font-weight: 400;
+      opacity: 0.8;
+    }
+
+    .search-bar-container button {
+      background: linear-gradient(135deg, #1b2838 0%, #2a475e 100%);
+      border: 1px solid var(--color-accent-blue);
+      color: var(--color-text-bright);
+      padding: 12px 24px;
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .search-bar-container button:hover {
+      background: var(--color-accent-blue);
+      color: var(--color-bg-deep);
+      box-shadow: 0 0 20px var(--color-accent-blue);
+      transform: scale(1.03);
+    }
+
+    .search-bar-container button:active {
+      transform: scale(0.97);
+    }
+
+    /* Recommended Chips */
+    .chips-container {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      width: 100%;
+      max-width: 800px;
+      flex-wrap: wrap;
+    }
+
+    .chips-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--color-text-darker);
+      white-space: nowrap;
+    }
+
+    .chips-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-chip {
+      background: rgba(42, 71, 94, 0.35);
+      border: 1px solid rgba(102, 192, 244, 0.2);
+      color: var(--color-text-muted);
+      padding: 6px 14px;
+      border-radius: var(--border-radius-lg);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-chip i {
+      font-size: 0.75rem;
+      color: var(--color-accent-blue);
+      opacity: 0.7;
+    }
+
+    .tag-chip:hover {
+      background: rgba(102, 192, 244, 0.15);
+      border-color: var(--color-accent-blue);
+      color: var(--color-text-bright);
+      box-shadow: 0 0 10px rgba(102, 192, 244, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .tag-chip.active {
+      background: var(--color-accent-blue);
+      border-color: var(--color-accent-blue);
+      color: var(--color-bg-deep);
+      font-weight: 600;
+      box-shadow: 0 0 12px var(--color-accent-blue);
+    }
+
+    .tag-chip.active i {
+      color: var(--color-bg-deep);
+      opacity: 1;
+    }
+
+    /* Results Section Header */
+    .results-section {
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-sm);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .results-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--color-text-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .results-title .header-icon {
+      color: var(--color-accent-blue);
+    }
+
+    .results-count {
+      font-size: 0.9rem;
+      color: var(--color-text-darker);
+    }
+
+    /* Grid Layout */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: var(--spacing-lg);
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Game Card Styles */
+    .game-card {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--border-radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      animation: card-appear 0.5s ease forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    @keyframes card-appear {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .game-card:hover {
+      transform: translateY(-10px);
+      border-color: var(--glass-border-focus);
+      box-shadow: 0 15px 35px rgba(102, 192, 244, 0.25), 0 5px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Game Capsule Visual Banner */
+    .game-visual-banner {
+      height: 140px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--color-bg-steam-navy) 0%, #121822 100%);
+    }
+
+    .game-visual-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.15;
+      filter: blur(4px);
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.6s ease;
+    }
+
+    .game-card:hover .game-visual-bg {
+      transform: scale(1.15);
+    }
+
+    .game-visual-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      background: linear-gradient(to top, rgba(23, 26, 33, 1) 0%, rgba(23, 26, 33, 0) 100%);
+      z-index: 1;
+    }
+
+    .game-logo-art {
+      z-index: 2;
+      font-size: 3rem;
+      color: var(--color-text-bright);
+      opacity: 0.9;
+      text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+      transition: all 0.4s ease;
+    }
+
+    .game-card:hover .game-logo-art {
+      transform: scale(1.1);
+      text-shadow: 0 0 20px var(--color-accent-glow);
+    }
+
+    /* Match Score Badge */
+    .match-score-badge {
+      position: absolute;
+      top: var(--spacing-md);
+      right: var(--spacing-md);
+      background: rgba(11, 14, 20, 0.85);
+      border: 1px solid var(--color-accent-blue);
+      color: var(--color-accent-blue);
+      padding: 4px 10px;
+      border-radius: var(--border-radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: var(--font-title);
+      box-shadow: 0 0 10px rgba(102, 192, 244, 0.35);
+      z-index: 3;
+    }
+
+    /* Game Info Details */
+    .game-info-container {
+      padding: var(--spacing-md);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .game-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--spacing-sm);
+      margin-bottom: 10px;
+    }
+
+    .game-title {
+      font-family: var(--font-title);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--color-text-bright);
+      line-height: 1.3;
+    }
+
+    .game-rating-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .game-rating-badge.overwhelmingly-positive,
+    .game-rating-badge.very-positive {
+      background: rgba(102, 192, 244, 0.15);
+      color: var(--color-rating-positive);
+      border: 1px solid rgba(102, 192, 244, 0.3);
+    }
+
+    .game-rating-badge.mixed {
+      background: rgba(185, 160, 116, 0.15);
+      color: var(--color-rating-mixed);
+      border: 1px solid rgba(185, 160, 116, 0.3);
+    }
+
+    /* Game Tags */
+    .game-tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .game-tag-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--color-text-muted);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+
+    /* Match Reason Block */
+    .game-match-reason-box {
+      background: rgba(102, 192, 244, 0.06);
+      border-left: 3px solid var(--color-accent-blue);
+      padding: 10px 12px;
+      border-radius: 0 var(--border-radius-sm) var(--border-radius-sm) 0;
+      margin-bottom: var(--spacing-md);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #aadaf6;
+      flex: 1;
+    }
+
+    .game-match-reason-box i {
+      margin-right: 6px;
+      color: var(--color-accent-blue);
+    }
+
+    /* Match Score Bar */
+    .match-score-bar-bg {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 2px;
+      margin-bottom: var(--spacing-md);
+      overflow: hidden;
+    }
+
+    .match-score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1b2838 0%, var(--color-accent-blue) 100%);
+      box-shadow: 0 0 6px var(--color-accent-blue);
+      border-radius: 2px;
+      transition: width 1s ease-out;
+    }
+
+    /* Game Card Footer (Price & Store Button) */
+    .game-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: var(--spacing-md);
+      margin-top: auto;
+    }
+
+    .game-price-tag {
+      font-family: var(--font-title);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--color-text-bright);
+    }
+
+    .game-price-tag.free {
+      color: #a3cf06; /* Steam Green for Free */
+    }
+
+    .steam-store-link {
+      background: linear-gradient(135deg, #4c6c8c 0%, #2a475e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--color-text-bright);
+      padding: 8px 16px;
+      border-radius: var(--border-radius-sm);
+      font-size: 0.85rem;
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .steam-store-link:hover {
+      background: linear-gradient(135deg, var(--color-accent-blue) 0%, #308cd6 100%);
+      color: var(--color-bg-deep);
+      border-color: var(--color-accent-blue);
+      box-shadow: 0 0 10px var(--color-accent-glow);
+    }
+
+    /* Loader Styles */
+    .loader-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spacing-xl) 0;
+      gap: var(--spacing-md);
+    }
+
+    .steam-spinner {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner-logo {
+      font-size: 2.2rem;
+      color: var(--color-accent-blue);
+      animation: spinner-pulse 1.5s infinite alternate ease-in-out;
+    }
+
+    .spinner-ring {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 3px solid rgba(102, 192, 244, 0.1);
+      border-top-color: var(--color-accent-blue);
+      border-radius: 50%;
+      animation: spin 1s infinite linear;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinner-pulse {
+      from { transform: scale(0.9); opacity: 0.8; filter: drop-shadow(0 0 2px var(--color-accent-glow)); }
+      to { transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 10px var(--color-accent-blue)); }
+    }
+
+    .loader-text {
+      font-size: 0.95rem;
+      color: var(--color-accent-blue);
+      letter-spacing: 0.5px;
+    }
+
+    /* No Results State */
+    .no-results {
+      text-align: center;
+      padding: var(--spacing-xl) var(--spacing-md);
+      background: rgba(23, 26, 33, 0.4);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      border-radius: var(--border-radius-md);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .error-icon {
+      font-size: 3rem;
+      color: var(--color-text-darker);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .no-results h3 {
+      color: var(--color-text-bright);
+      font-size: 1.2rem;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .no-results p {
+      font-size: 0.9rem;
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--color-accent-blue);
+      color: var(--color-accent-blue);
+      padding: 10px 20px;
+      border-radius: var(--border-radius-sm);
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.25s ease;
+    }
+
+    .reset-btn:hover {
+      background: var(--color-accent-blue);
+      color: var(--color-bg-deep);
+      box-shadow: 0 0 10px var(--color-accent-glow);
+    }
+
+    /* Footer Style */
+    .app-footer {
+      margin-top: auto;
+      padding: var(--spacing-xl) 0 var(--spacing-lg) 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--color-text-darker);
+    }
+
+    .app-footer p {
+      margin-bottom: 6px;
+    }
+
+    .footer-disclaimer {
+      font-size: 0.75rem;
+      opacity: 0.6;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.1rem;
+      }
+      
+      .search-bar-container {
+        flex-direction: column;
+        padding: var(--spacing-md);
+        gap: var(--spacing-md);
+        border-radius: var(--border-radius-md);
+      }
+      
+      .search-icon {
+        display: none;
+      }
+      
+      .search-bar-container input {
+        text-align: center;
+        padding: 4px 0;
+      }
+      
+      .search-bar-container button {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .chips-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .app-header {
+        flex-direction: column;
+        gap: var(--spacing-md);
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Steam-like Ambient Background Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div class="app-container">
+    <!-- Header Navigation -->
+    <header class="app-header">
+      <div class="logo-area" onclick="location.reload()">
+        <i class="fa-brands fa-steam logo-icon"></i>
+        <span class="logo-text">겜<span class="logo-sub">픽</span></span>
+      </div>
+      <div class="header-tagline">
+        <i class="fa-solid fa-gamepad"></i> 키워드 매칭 마스터
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <h1 class="hero-title">나에게 딱 맞는 <span class="highlight">스팀 게임</span> 찾기</h1>
+        <p class="hero-subtitle">
+          게임의 특징, 장르, 또는 직관적인 묘사(예: "들판 위 총", "우주 생존")를 자연어로 입력해 보세요.<br>
+          스마트 매칭 엔진이 최적의 스팀 게임 3가지를 실시간으로 찾아드립니다.
+        </p>
+      </section>
+
+      <!-- Search Section -->
+      <section class="search-section">
+        <div class="search-bar-container">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input 
+            type="text" 
+            id="search-input" 
+            placeholder='예: 들판 위 총, 친구들과 하는 생존 게임, 문명 같은 전략' 
+            autocomplete="off"
+          >
+          <button id="search-btn" aria-label="검색">
+            <span class="btn-text">추천 게임 매칭</span>
+            <i class="fa-solid fa-wand-magic-sparkles btn-icon"></i>
+          </button>
+        </div>
+
+        <!-- Recommended Tags Chips -->
+        <div class="chips-container">
+          <span class="chips-label">장르별 탐색:</span>
+          <div class="chips-wrapper" id="chips-wrapper">
+            <button class="tag-chip" data-category="액션 & RPG"><i class="fa-solid fa-shield-halved"></i> 액션 &amp; RPG</button>
+            <button class="tag-chip" data-category="FPS & 슈터"><i class="fa-solid fa-crosshairs"></i> FPS &amp; 슈터</button>
+            <button class="tag-chip" data-category="생존 & 시뮬"><i class="fa-solid fa-seedling"></i> 생존 &amp; 시뮬</button>
+            <button class="tag-chip" data-category="전략 & 로그"><i class="fa-solid fa-chess"></i> 전략 &amp; 로그</button>
+            <button class="tag-chip" data-category="인디 & 캐주얼"><i class="fa-solid fa-gamepad"></i> 인디 &amp; 캐주얼</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Section -->
+      <section class="results-section">
+        <!-- Results Header -->
+        <div class="results-header" id="results-header">
+          <h2 class="results-title"><i class="fa-solid fa-star header-icon"></i> 추천 스팀 게임</h2>
+          <span class="results-count" id="results-count">전체 55개 인기 게임 목록</span>
+        </div>
+
+        <!-- Loader -->
+        <div class="loader-wrapper" id="loader" style="display: none;">
+          <div class="steam-spinner">
+            <i class="fa-brands fa-steam spinner-logo"></i>
+            <div class="spinner-ring"></div>
+          </div>
+          <p class="loader-text">입력하신 문장과 키워드를 분석 중입니다...</p>
+        </div>
+
+        <!-- No Results View -->
+        <div class="no-results" id="no-results" style="display: none;">
+          <i class="fa-solid fa-circle-exclamation error-icon"></i>
+          <h3>일치하는 게임을 찾기 어렵습니다</h3>
+          <p>다른 키워드나 자연어 문장을 입력해 보시거나, 위 추천 태그를 클릭해 보세요!</p>
+          <button class="reset-btn" id="reset-search-btn">전체 게임 보기</button>
+        </div>
+
+        <!-- Grid Results -->
+        <div class="results-grid" id="results-grid">
+          <!-- Game cards will be dynamically injected here -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>© 2026 Steam Finder. Created for gamers. Powered by Antigravity Custom Matching Engine.</p>
+      <p class="footer-disclaimer">본 사이트는 포트폴리오용 예시 데모 페이지로, Steam 및 Valve사 공식 서비스가 아닙니다.</p>
+    </footer>
+  </div>
+
+  <!-- JS Engine -->
+  <script>
+    const GAMES_DATABASE = [
+      {
+        id: "eldenring",
+        category: "액션 & RPG",
+        title: "엘든 링 (ELDEN RING)",
+        tags: ["액션", "RPG", "소울류", "오픈월드"],
+        matchKeywords: ["엘든 링", "엘든링", "소울류", "프롬", "어려운 RPG", "판타지", "오픈월드", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "빛바랜 자가 되어 틈새의 땅을 탐험하고, 거대하고 위협적인 보스들과 조우하여 전투를 치르며 엘데의 왕이 되기 위한 험난한 여정을 떠나세요.",
+        price: "₩64,800",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/1245620/ELDEN_RING/",
+        icon: "fa-solid fa-ring",
+        gradient: "linear-gradient(135deg, #e74c3c 0%, #2c3e50 100%)"
+      },
+      {
+        id: "mhw",
+        category: "액션 & RPG",
+        title: "몬스터 헌터: 월드 (Monster Hunter: World)",
+        tags: ["액션", "RPG", "협동", "사냥"],
+        matchKeywords: ["몬스터 헌터", "몬헌", "수렵", "사냥", "대검", "아이루", "몬스터헌터", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "거대한 몬스터와 맞서 싸우는 수렵 액션 RPG입니다. 자신만의 무기와 방어구를 제작하고 생태계를 활용해 거대 생명체들을 사냥하세요.",
+        price: "₩34,800",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/582010/Monster_Hunter_World/",
+        icon: "fa-solid fa-dragon",
+        gradient: "linear-gradient(135deg, #2c3e50 0%, #bdc3c7 100%)"
+      },
+      {
+        id: "cyberpunk",
+        category: "액션 & RPG",
+        title: "사이버펑크 2077 (Cyberpunk 2077)",
+        tags: ["오픈월드", "RPG", "SF", "액션", "1인칭"],
+        matchKeywords: ["사이버펑크", "미래", "SF", "오픈월드 RPG", "나이트 시티", "스토리 좋은", "미래도시", "총싸움", "솔로 전용", "싱글"],
+        description: "미래의 거대 도시 나이트 시티를 배경으로 권력과 화려함, 신체 개조에 집착하는 용병 V가 되어 생존을 위한 투쟁을 벌이는 오픈월드 액션 RPG입니다.",
+        price: "₩66,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/1091500/Cyberpunk_2077/",
+        icon: "fa-solid fa-bolt",
+        gradient: "linear-gradient(135deg, #f1c40f 0%, #e74c3c 100%)"
+      },
+      {
+        id: "bg3",
+        category: "액션 & RPG",
+        title: "발더스 게이트 3 (Baldur's Gate 3)",
+        tags: ["RPG", "턴제", "스토리", "판타지"],
+        matchKeywords: ["발더스 게이트", "발게삼", "TRPG", "주사위", "턴제 RPG", "스토리 좋은", "자유도", "던전앤드래곤", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "주사위와 선택이 만드는 무한한 자유도의 TRPG입니다. 동료들과 함께 세계를 구하거나 파멸로 이끄는 장대한 스토리를 경험해 보세요.",
+        price: "₩66,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/1086940/Baldurs_Gate_3/",
+        icon: "fa-solid fa-dice-d20",
+        gradient: "linear-gradient(135deg, #8e44ad 0%, #2c3e50 100%)"
+      },
+      {
+        id: "rdr2",
+        category: "액션 & RPG",
+        title: "레드 데드 리뎀션 2 (Red Dead Redemption 2)",
+        tags: ["오픈월드", "스토리", "서부", "액션"],
+        matchKeywords: ["레데리", "서부", "말 타기", "갱스터", "명작 오픈월드", "그래픽 좋은", "아서 모건", "락스타", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "서부 개척 시대의 종말을 배경으로 한 무법자들의 이야기입니다. 생생하게 살아 숨쉬는 미국 서부 오픈월드에서 아서 모건의 삶을 체험하세요.",
+        price: "₩66,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/",
+        icon: "fa-solid fa-horse",
+        gradient: "linear-gradient(135deg, #c0392b 0%, #d35400 100%)"
+      },
+      {
+        id: "witcher3",
+        category: "액션 & RPG",
+        title: "더 위쳐 3: 와일드 헌트 (The Witcher 3: Wild Hunt)",
+        tags: ["RPG", "오픈월드", "스토리", "판타지"],
+        matchKeywords: ["위쳐", "게롤트", "괴물 사냥꾼", "스토리 좋은", "오픈월드 RPG", "판타지 RPG", "솔로 전용", "싱글"],
+        description: "괴물 사냥꾼 게롤트가 되어 예언의 아이를 찾아 떠나는 여정입니다. 방대한 오픈월드와 깊이 있는 선택지, 매력적인 세계관이 돋보이는 액션 RPG입니다.",
+        price: "₩34,800",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/292030/The_Witcher_3_Wild_Hunt/",
+        icon: "fa-solid fa-wand-sparkles",
+        gradient: "linear-gradient(135deg, #34495e 0%, #2c3e50 100%)"
+      },
+      {
+        id: "hollowknight",
+        category: "액션 & RPG",
+        title: "할로우 나이트 (Hollow Knight)",
+        tags: ["메트로이드바니아", "소울류", "플랫포머", "액션"],
+        matchKeywords: ["할로우 나이트", "벌레", "어려운", "메트로이드바니아", "액션 플랫포머", "도트", "길찾기", "명작", "솔로 전용", "싱글"],
+        description: "잊혀진 고대 곤충들의 왕국 흙마을 아래에서 펼쳐지는 장대하고 아름다운 모험을 즐기세요. 정교하게 설계된 액션과 탐험이 기다립니다.",
+        price: "₩16,500",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/367520/Hollow_Knight/",
+        icon: "fa-solid fa-bug",
+        gradient: "linear-gradient(135deg, #7f8c8d 0%, #2c3e50 100%)"
+      },
+      {
+        id: "sekiro",
+        category: "액션 & RPG",
+        title: "세키로: 섀도우 다이 트와이스 (Sekiro: Shadows Die Twice)",
+        tags: ["소울류", "어려운", "액션", "닌자"],
+        matchKeywords: ["세키로", "패링", "닌자", "어려운 게임", "프롬소프트", "검술 액션", "피지컬", "외팔 늑대", "체간", "솔로 전용", "싱글"],
+        description: "닌자가 되어 주군을 구하기 위한 고독한 사투를 벌이세요. 정교한 칼싸움과 패링 액션으로 극강의 몰입감과 쾌감을 선사하는 소울류 액션입니다.",
+        price: "₩59,800",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/814380/Sekiro_Shadows_Die_Twice/",
+        icon: "fa-solid fa-user-ninja",
+        gradient: "linear-gradient(135deg, #e74c3c 0%, #111111 100%)"
+      },
+      {
+        id: "hzd",
+        category: "액션 & RPG",
+        title: "호라이즌 제로 던 (리마스터) (Horizon Zero Dawn Remastered)",
+        tags: ["오픈월드", "액션", "SF", "공룡"],
+        matchKeywords: ["호라이즌", "제로던", "기계공룡", "에일로이", "활쏘기", "포스트 아포칼립스", "오픈월드 액션", "그래픽 좋은", "솔로 전용", "싱글"],
+        description: "기계 공룡들이 지배하는 먼 미래의 지구에서 출생의 비밀을 밝히는 에일로이의 모험입니다. 원시 문명과 첨단 기계 기술이 결합된 독특한 오픈월드 게임입니다.",
+        price: "₩52,800",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/2566800/Horizon_Zero_Dawn_Remastered/",
+        icon: "fa-solid fa-bullseye",
+        gradient: "linear-gradient(135deg, #2980b9 0%, #27ae60 100%)"
+      },
+      {
+        id: "nier",
+        category: "액션 & RPG",
+        title: "니어 오토마타 (NieR:Automata)",
+        tags: ["액션", "RPG", "스토리", "SF"],
+        matchKeywords: ["니어오토마타", "2B", "9S", "인류 멸망", "안드로이드", "스토리 좋은", "음악 좋은", "액션 RPG", "멀티엔딩", "솔로 전용", "싱글"],
+        description: "외계 생명체에 맞서 싸우는 전투용 안드로이드 2B와 9S의 이야기입니다. 매혹적인 스토리, 철학적인 메시지, 감동적인 사운드트랙이 어우러진 액션 RPG입니다.",
+        price: "₩44,800",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/524220/NieRAutomata/",
+        icon: "fa-solid fa-robot",
+        gradient: "linear-gradient(135deg, #7f8c8d 0%, #1c1c1c 100%)"
+      },
+      {
+        id: "dd2",
+        category: "액션 & RPG",
+        title: "드래곤즈 도그마 2 (Dragon's Dogma 2)",
+        tags: ["RPG", "오픈월드", "액션", "판타지"],
+        matchKeywords: ["드도2", "드래곤즈도그마", "동료 폰", "대형 몬스터", "판타지 오픈월드", "액션 RPG", "솔로 전용", "싱글"],
+        description: "독자적인 AI 동료 '폰'과 함께 모험하는 판타지 오픈월드 액션 RPG입니다. 정교하게 구축된 판타지 세상 속에서 자신만의 직업과 전략으로 용을 처단하세요.",
+        price: "₩91,400",
+        rating: "대체로 긍정적",
+        ratingClass: "mixed",
+        url: "https://store.steampowered.com/app/2054970/Dragons_Dogma_2/",
+        icon: "fa-solid fa-fire",
+        gradient: "linear-gradient(135deg, #d35400 0%, #2c3e50 100%)"
+      },
+      {
+        id: "cs2",
+        category: "FPS & 슈터",
+        title: "카운터 스트라이크 2 (Counter-Strike 2)",
+        tags: ["FPS", "전술", "팀워크", "슈팅"],
+        matchKeywords: ["카스", "카운터스트라이크", "택티컬", "5대5", "C4 폭파", "에임", "정통 FPS", "총싸움", "멀티플레이 중심", "멀티"],
+        description: "전 세계에서 가장 흥행한 5대5 팀 기반 전술 슈팅 게임입니다. 연막탄의 물리 효과와 향상된 그래픽을 도입해 새롭게 재탄생한 정통 FPS입니다.",
+        price: "무료",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/730/CounterStrike_2/",
+        icon: "fa-solid fa-shield-halved",
+        gradient: "linear-gradient(135deg, #e67e22 0%, #2c3e50 100%)"
+      },
+      {
+        id: "apex",
+        category: "FPS & 슈터",
+        title: "에이펙스 레전드 (Apex Legends)",
+        tags: ["배틀로얄", "FPS", "하이퍼슈터", "팀워크"],
+        matchKeywords: ["에이펙스", "에펙", "배틀로얄", "하이퍼 FPS", "스킬 슈터", "빠른 템포", "핑 시스템", "팀 슈팅", "멀티플레이 중심", "멀티"],
+        description: "고유 스킬을 지닌 레전드들이 3인 1조로 구성되어 최후의 승자를 가리는 빠른 템포의 하이퍼 배틀로얄 FPS 게임입니다.",
+        price: "무료",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/1172470/Apex_Legends/",
+        icon: "fa-solid fa-person-running",
+        gradient: "linear-gradient(135deg, #c0392b 0%, #e67e22 100%)"
+      },
+      {
+        id: "pubg",
+        category: "FPS & 슈터",
+        title: "배틀그라운드 (PUBG: BATTLEGROUNDS)",
+        tags: ["배틀로얄", "슈팅", "생존", "FPS"],
+        matchKeywords: ["들판 위 총", "들판", "총", "배틀로얄", "총싸움", "생존", "치킨", "낙하산", "파밍", "서바이벌", "멀티플레이 중심", "멀티"],
+        description: "넓은 들판과 건물들 사이에서 장비를 파밍하고 마지막 한 명 또는 한 팀이 살아남을 때까지 싸우는 정통 배틀로얄 슈팅 게임입니다.",
+        price: "무료",
+        rating: "대체로 긍정적",
+        ratingClass: "mixed",
+        url: "https://store.steampowered.com/app/578080/PUBG_BATTLEGROUNDS/",
+        icon: "fa-solid fa-crosshairs",
+        gradient: "linear-gradient(135deg, #f39c12 0%, #1e1e24 100%)"
+      },
+      {
+        id: "r6s",
+        category: "FPS & 슈터",
+        title: "레인보우 식스 시즈 (Tom Clancy's Rainbow Six Siege)",
+        tags: ["FPS", "전술", "파괴", "팀워크"],
+        matchKeywords: ["레식", "레인보우식스", "벽 파괴", "CCTV", "전술 슈터", "공격과 수비", "에임", "멀티플레이 중심", "멀티"],
+        description: "환경 파괴와 첨단 가젯을 활용하는 5대5 실내 전술 슈팅 게임입니다. 벽을 뚫고, 함정을 설치하며 고도의 심리전และ 팀워크를 발휘해 승리하세요.",
+        price: "₩22,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/359550/Toms_Clancy_Rainbow_Six_Siege/",
+        icon: "fa-solid fa-hammer",
+        gradient: "linear-gradient(135deg, #2980b9 0%, #2c3e50 100%)"
+      },
+      {
+        id: "l4d2",
+        category: "FPS & 슈터",
+        title: "레프트 4 데드 2 (Left 4 Dead 2)",
+        tags: ["좀비", "FPS", "협동", "슈팅"],
+        matchKeywords: ["좀비", "레포데", "협동 FPS", "좀비 사냥", "친구들과", "멀티", "총", "총싸움", "솔로 & 멀티 가능", "싱글"],
+        description: "좀비 아포칼립스 세계관에서 4명의 생존자 중 한 명이 되어 권총, 샷건, 전기톱 등 다양한 무기를 들고 좀비 떼를 물리치며 안전지대까지 돌파하는 협동 FPS입니다.",
+        price: "₩11,600",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/550/Left_4_Dead_2/",
+        icon: "fa-solid fa-hand-holding-skull",
+        gradient: "linear-gradient(135deg, #27ae60 0%, #2c3e50 100%)"
+      },
+      {
+        id: "destiny2",
+        category: "FPS & 슈터",
+        title: "데스티니 가디언즈 (Destiny 2)",
+        tags: ["FPS", "루터슈터", "SF", "MMO"],
+        matchKeywords: ["데스티니", "데가", "루터슈터", "레이드", "우주 FPS", "파밍", "스킬 슈터", "멀티플레이 중심", "멀티"],
+        description: "우주를 배경으로 펼쳐지는 MMO 루터슈터 FPS입니다. 수호자가 되어 태양계 곳곳을 모험하고 무기와 방어구를 파밍하며 난도 높은 협동 레이드에 도전하세요.",
+        price: "무료",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/1085660/Destiny_2/",
+        icon: "fa-solid fa-sun",
+        gradient: "linear-gradient(135deg, #1abc9c 0%, #2c3e50 100%)"
+      },
+      {
+        id: "ow2",
+        category: "FPS & 슈터",
+        title: "오버워치 2 (Overwatch 2)",
+        tags: ["FPS", "팀 슈터", "하이퍼", "영웅"],
+        matchKeywords: ["오버워치", "옵치", "하이퍼 FPS", "영웅 슈터", "거점 점령", "화물 운송", "궁극기", "멀티플레이 중심", "멀티"],
+        description: "개성 넘치는 영웅들이 팀을 이루어 대격돌하는 5대5 팀 기반 슈팅 게임입니다. 역할별 협동과 궁극기 연계로 전장을 장악하세요.",
+        price: "무료",
+        rating: "대체로 긍정적",
+        ratingClass: "mixed",
+        url: "https://store.steampowered.com/app/2357570/Overwatch_2/",
+        icon: "fa-solid fa-gun",
+        gradient: "linear-gradient(135deg, #f39c12 0%, #d35400 100%)"
+      },
+      {
+        id: "helldivers2",
+        category: "FPS & 슈터",
+        title: "헬다이버즈 2 (Helldivers 2)",
+        tags: ["FPS", "슈팅", "협동", "SF"],
+        matchKeywords: ["헬다이버즈", "헬다2", "외계벌레", "민주주의", "아군오사", "궤도폭격", "잼민이스트라이크", "협동 슈터", "멀티플레이 중심", "멀티"],
+        description: "슈퍼지구의 은하계 평화를 수호하기 위한 정예 부대 '헬다이버'들의 처절한 생존 싸움입니다. 무자비한 로봇과 벌레들에 맞서 아군 오사를 주의하며 민주주의를 전파하세요.",
+        price: "₩44,800",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/553850/HELLDIVERS_2/",
+        icon: "fa-solid fa-burst",
+        gradient: "linear-gradient(135deg, #f1c40f 0%, #111111 100%)"
+      },
+      {
+        id: "tf2",
+        category: "FPS & 슈터",
+        title: "팀 포트리스 2 (Team Fortress 2)",
+        tags: ["FPS", "클래스", "슈팅", "캐주얼"],
+        matchKeywords: ["팀포", "팀포트리스", "병과 슈터", "모자", "스파이", "엔지니어", "정신없는", "멀티플레이 중심", "멀티"],
+        description: "9가지 고유한 병과를 갖춘 정통 팀 기반 영웅 슈팅 게임입니다. 맵 점령, 깃발 뺏기 등의 다양한 모드 속에서 가볍고 유쾌한 전투를 즐겨보세요.",
+        price: "무료",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/440/Team_Fortress_2/",
+        icon: "fa-solid fa-mask",
+        gradient: "linear-gradient(135deg, #d35400 0%, #7f8c8d 100%)"
+      },
+      {
+        id: "titanfall2",
+        category: "FPS & 슈터",
+        title: "타이탄폴 2 (Titanfall 2)",
+        tags: ["FPS", "로봇", "SF", "스토리"],
+        matchKeywords: ["타이탄폴", "BT-7274", "로봇 조종", "벽 타기", "캠페인", "명작 싱글", "SF 슈터", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "파일럿과 타이탄(거대 로봇)의 끈끈한 유대를 다룬 감동적인 캠페인을 제공하는 SF 슈터입니다. 화려한 공중 기동과 거대 로봇 전투의 진수를 느껴보세요.",
+        price: "₩33,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/1237970/Titanfall_2/",
+        icon: "fa-solid fa-robot",
+        gradient: "linear-gradient(135deg, #3498db 0%, #2c3e50 100%)"
+      },
+      {
+        id: "palworld",
+        category: "생존 & 시뮬",
+        title: "팰월드 (Palworld)",
+        tags: ["생존", "제작", "오픈월드", "협동"],
+        matchKeywords: ["팰월드", "팔월드", "펠월드", "포켓몬 총", "동물 노동", "기지 건설", "샌드박스 생존", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "신비한 생명체 '팰'들과 함께 살아가는 생존 샌드박스 게임입니다. 팰을 포획해 농사를 짓고, 공장을 돌리고, 함께 전투하며 미지의 세계를 탐험하세요.",
+        price: "₩32,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/1623730/Palworld/",
+        icon: "fa-solid fa-paw",
+        gradient: "linear-gradient(135deg, #1abc9c 0%, #f1c40f 100%)"
+      },
+      {
+        id: "rimworld",
+        category: "생존 & 시뮬",
+        title: "림월드 (RimWorld)",
+        tags: ["전략", "시뮬레이션", "생존", "기지건설"],
+        matchKeywords: ["변방계", "림월드", "기지 건설", "식인", "가혹한 생존", "정착지 경영", "경영", "스토리 생성기", "솔로 전용", "싱글"],
+        description: "미지의 행성에 불시착한 정착민들을 이끌어 가혹한 환경 속에서 습격을 막아내고 기지를 발전시켜 우주선을 타고 탈출하는 SF 기지 건설 시뮬레이터입니다.",
+        price: "₩37,500",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/294100/RimWorld/",
+        icon: "fa-solid fa-tent",
+        gradient: "linear-gradient(135deg, #7f8c8d 0%, #16a085 100%)"
+      },
+      {
+        id: "terraria",
+        category: "생존 & 시뮬",
+        title: "테라리아 (Terraria)",
+        tags: ["샌드박스", "생존", "제작", "도트"],
+        matchKeywords: ["테라리아", "생존", "2D 마인크래프트", "도트", "보스", "제작", "채광", "탐험", "집짓기", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "파고, 싸우고, 탐험하고, 건설하세요! 액션으로 가득 찬 이 모험 게임에서는 세상 자체가 당신의 캔버스이며, 땅 자체가 당신의 물감입니다.",
+        price: "₩10,500",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/105600/Terraria/",
+        icon: "fa-solid fa-tree",
+        gradient: "linear-gradient(135deg, #8e44ad 0%, #27ae60 100%)"
+      },
+      {
+        id: "subnautica",
+        category: "생존 & 시뮬",
+        title: "서브나우티카 (Subnautica)",
+        tags: ["생존", "공포", "해양", "오픈월드"],
+        matchKeywords: ["서브나우티카", "서브노티카", "바다", "물속", "해양 생존", "심해 공포", "외계 행성 바다", "기지 건설", "잠수함", "솔로 전용", "싱글"],
+        description: "외계 행성의 드넓은 바다 속에 불시착했습니다. 산소통을 챙겨 생동감 넘치는 산호초부터 위험천만한 심해 해구까지 탐험하며 생존하고 행성을 탈출하세요.",
+        price: "₩31,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/264710/Subnautica/",
+        icon: "fa-solid fa-fish",
+        gradient: "linear-gradient(135deg, #1abc9c 0%, #2980b9 100%)"
+      },
+      {
+        id: "zomboid",
+        category: "생존 & 시뮬",
+        title: "프로젝트 좀보이드 (Project Zomboid)",
+        tags: ["생존", "좀비", "오픈월드", "하드코어"],
+        matchKeywords: ["좀보이드", "프로젝트 좀보이드", "좀비 생존", "하드코어 생존", "현실적인 좀비", "생존 시뮬", "파밍", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "어떻게 죽을 것인가를 묻는 극도로 현실적이고 혹혹한 좀비 아포칼립스 생존 게임입니다. 식량을 구하고 기지를 요새화하여 생존을 연명하세요.",
+        price: "₩21,500",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/108600/Project_Zomboid/",
+        icon: "fa-solid fa-biohazard",
+        gradient: "linear-gradient(135deg, #27ae60 0%, #1e1e24 100%)"
+      },
+      {
+        id: "eurotruck2",
+        category: "생존 & 시뮬",
+        title: "유로 트럭 시뮬레이터 2 (Euro Truck Simulator 2)",
+        tags: ["시뮬레이션", "운전", "힐링", "경영"],
+        matchKeywords: ["유로트럭", "트럭 운전", "라디오", "운전 시뮬", "유럽 여행", "졸음 운전", "회사 경영", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "유럽 전역을 누비며 화물을 수송하는 화물 트럭 시뮬레이터입니다. 잔잔한 라디오를 들으며 드라이브를 즐기거나 나만의 운송 회사를 성장시키세요.",
+        price: "₩24,800",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/227300/Euro_Truck_Simulator_2/",
+        icon: "fa-solid fa-truck",
+        gradient: "linear-gradient(135deg, #2980b9 0%, #f39c12 100%)"
+      },
+      {
+        id: "rust",
+        category: "생존 & 시뮬",
+        title: "러스트 (Rust)",
+        tags: ["생존", "제작", "PVP", "오픈월드"],
+        matchKeywords: ["러스트", "집 털기", "집짓기", "생존 PVP", "돌 캐기", "약탈", "자원 경쟁", "하드코어 멀티", "멀티플레이 중심", "멀티"],
+        description: "오직 생존만이 목적인 혹독한 PVP 생존 게임입니다. 다른 생존자들의 습격을 이겨내고, 요새를 건설하고 무기를 제작하여 세력을 키우세요.",
+        price: "₩46,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/252490/Rust/",
+        icon: "fa-solid fa-skull",
+        gradient: "linear-gradient(135deg, #c0392b 0%, #2c3e50 100%)"
+      },
+      {
+        id: "valheim",
+        category: "생존 & 시뮬",
+        title: "발하임 (Valheim)",
+        tags: ["생존", "바이킹", "제작", "오픈월드"],
+        matchKeywords: ["발하임", "바이킹 생존", "보스전", "도트 3D", "집짓기", "뗏목", "북유럽 신화", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "북유럽 바이킹 신화를 배경으로 한 생존 협동 게임입니다. 광활하고 신비로운 세계를 탐험하며 보스를 물리치고 자신만의 요새를 구축해 생존하세요.",
+        price: "₩22,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/892970/Valheim/",
+        icon: "fa-solid fa-shield",
+        gradient: "linear-gradient(135deg, #7f8c8d 0%, #27ae60 100%)"
+      },
+      {
+        id: "cities",
+        category: "생존 & 시뮬",
+        title: "시티즈: 스카이라인 (Cities: Skylines)",
+        tags: ["시뮬레이션", "경영", "도시건설", "전략"],
+        matchKeywords: ["도시 건설", "시티즈", "경영 시뮬레이션", "교통 체증", "도로 짓기", "창작 마당", "시장", "솔로 전용", "싱글"],
+        description: "현실적인 교통 및 경제 시스템을 바탕으로 자신만의 대도시를 설계하고 시장으로서 대중교통, 정책 등을 관리하는 도시 건설 시뮬레이터입니다.",
+        price: "₩34,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/255710/Cities_Skylines/",
+        icon: "fa-solid fa-city",
+        gradient: "linear-gradient(135deg, #3498db 0%, #2ecc71 100%)"
+      },
+      {
+        id: "planetcoaster",
+        category: "생존 & 시뮬",
+        title: "플래닛 코스터 (Planet Coaster)",
+        tags: ["시뮬레이션", "경영", "건설", "테마파크"],
+        matchKeywords: ["플래닛 코스터", "놀이공원", "롤러코스터", "경영 시뮬", "공원 꾸미기", "창작마당", "솔로 전용", "싱글"],
+        description: "상상하는 모든 것을 만들 수 있는 테마파크 시뮬레이터입니다. 나만의 놀이기구와 롤러코스터를 건설하고 최고의 공원으로 경영해 나가세요.",
+        price: "₩48,750",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/493340/Planet_Coaster/",
+        icon: "fa-solid fa-ticket",
+        gradient: "linear-gradient(135deg, #9b59b6 0%, #e74c3c 100%)"
+      },
+      {
+        id: "civ6",
+        category: "전략 & 로그",
+        title: "시드 마이어의 문명 VI (Civilization VI)",
+        tags: ["전략", "턴제", "역사", "4X"],
+        matchKeywords: ["전략게임", "문명", "역사", "턴제", "시간 삭제", "타임머신", "악마의 게임", "시드마이어", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "역사상 가장 위대한 문명을 이끌며 지구 전체를 정복하거나, 기술과 과학을 발전시켜 우주로 나아가세요. 한 턴만 더 하다 보면 아침이 밝아옵니다.",
+        price: "₩65,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/289070/Sid_Meiers_Civilization_VI/",
+        icon: "fa-solid fa-landmark-dome",
+        gradient: "linear-gradient(135deg, #e5c060 0%, #3a2e0c 100%)"
+      },
+      {
+        id: "slaythespire",
+        category: "전략 & 로그",
+        title: "슬레이 더 스파이어 (Slay the Spire)",
+        tags: ["덱빌딩", "로그라이크", "전략", "카드"],
+        matchKeywords: ["카드 게임", "슬레이 더 스파이어", "덱빌딩", "로그라이크 카드", "전략 카드", "유물", "탑 오르기", "솔로 전용", "싱글"],
+        description: "카드로 덱을 구성하여 탑을 올라가며 몬스터와 보스를 처치하는 카드 게임계의 독보적인 명작 덱빌딩 로그라이크입니다.",
+        price: "₩31,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/703000/Slay_the_Spire/",
+        icon: "fa-solid fa-clone",
+        gradient: "linear-gradient(135deg, #c0392b 0%, #7f8c8d 100%)"
+      },
+      {
+        id: "hades",
+        category: "전략 & 로그",
+        title: "하데스 (Hades)",
+        tags: ["로그라이크", "액션", "핵앤슬래시", "스토리"],
+        matchKeywords: ["하데스", "로그라이크 액션", "핵앤슬래시", "지옥 탈출", "타격감 좋은", "신화", "그리스 신화", "솔로 전용", "싱글"],
+        description: "지옥의 왕 하데스의 손아귀를 벗어나 올림포스의 신들의 도움을 받아 명계를 탈출하려는 자그레우스의 도전기를 담은 쿼터뷰 핵앤슬래시 로그라이크입니다.",
+        price: "₩29,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/1145360/Hades/",
+        icon: "fa-solid fa-skull",
+        gradient: "linear-gradient(135deg, #d35400 0%, #c0392b 100%)"
+      },
+      {
+        id: "ror2",
+        category: "전략 & 로그",
+        title: "리스크 오브 레인 2 (Risk of Rain 2)",
+        tags: ["로그라이크", "슈팅", "액션", "협동"],
+        matchKeywords: ["리조레", "리스크오브레인", "외계 행성", "아이템 파밍", "3D 로그라이크", "빠른 전투", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "시간이 흐를수록 기하급수적으로 강해지는 적들을 물리치는 3D 로그라이크 슈팅 게임입니다. 수많은 아이템을 중첩해 파괴적인 성능을 내보세요.",
+        price: "₩26,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/632360/Risk_of_Rain_2/",
+        icon: "fa-solid fa-cloud-showers-water",
+        gradient: "linear-gradient(135deg, #3498db 0%, #e74c3c 100%)"
+      },
+      {
+        id: "darkestdungeon",
+        category: "전략 & 로그",
+        title: "다키스트 던전 (Darkest Dungeon)",
+        tags: ["RPG", "로그라이크", "턴제", "전략"],
+        matchKeywords: ["가장 어두운 던전", "다키스트 던전", "스트레스", "멘붕", "정신 나감", "크툴루", "영웅 고용", "솔로 전용", "싱글"],
+        description: "영웅들의 정신건강을 관리하며 끔찍한 던전을 탐험하는 전략 턴제 RPG입니다. 스트레스와 배고픔, 질병 속에서 절망을 극복하거나 파멸하세요.",
+        price: "₩27,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/262060/Darkest_Dungeon/",
+        icon: "fa-solid fa-skull-crossbones",
+        gradient: "linear-gradient(135deg, #111111 0%, #c0392b 100%)"
+      },
+      {
+        id: "factorio",
+        category: "전략 & 로그",
+        title: "팩토리오 (Factorio)",
+        tags: ["자동화", "기지건설", "자원", "전략"],
+        matchKeywords: ["팩토리오", "공장 짓기", "자동화", "컨베이어 벨트", "자원 생산", "외계인 처단", "공장", "기지 건설", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "무한한 2D 세상에 불시착하여 자원을 채굴하고 기술을 연구해 인프라를 자동화하며, 끊임없이 침공해오는 토착 생명체를 막아내고 우주선을 발사하는 공장 건설 게임입니다.",
+        price: "₩40,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/427520/Factorio/",
+        icon: "fa-solid fa-gears",
+        gradient: "linear-gradient(135deg, #d35400 0%, #2c3e50 100%)"
+      },
+      {
+        id: "warhammer3",
+        category: "전략 & 로그",
+        title: "토탈 워: 워해머 3 (Total War: WARHAMMER III)",
+        tags: ["전략", "전쟁", "실시간", "판타지"],
+        matchKeywords: ["토탈워", "햄탈워", "워해머", "실시간 전쟁", "대규모 전투", "카오스", "전략 전쟁", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "워해머 판타지 세계관을 무대로 펼쳐지는 거대한 전술 전쟁 게임입니다. 턴제 캠페인으로 영토를 개척하고 실시간으로 만 단위 대규모 군대를 통솔하세요.",
+        price: "₩60,000",
+        rating: "대체로 긍정적",
+        ratingClass: "mixed",
+        url: "https://store.steampowered.com/app/1142710/Total_War_WARHAMMER_III/",
+        icon: "fa-solid fa-chess-knight",
+        gradient: "linear-gradient(135deg, #8e44ad 0%, #111111 100%)"
+      },
+      {
+        id: "xcom2",
+        category: "전략 & 로그",
+        title: "엑스컴 2 (XCOM 2)",
+        tags: ["전략", "턴제", "외계인", "SF"],
+        matchKeywords: ["엑스컴", "감나빗", "외계인 처단", "턴제 전략", "피격 확률", "영웅 분대", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "외계인 지배하에 놓인 지구에서 반군이 되어 외계 세력과 맞서 싸우는 턴제 전술 게임입니다. 99% 명중률도 빗나가는 긴장감을 느껴보세요.",
+        price: "₩62,300",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/268500/XCOM_2/",
+        icon: "fa-solid fa-user-astronaut",
+        gradient: "linear-gradient(135deg, #27ae60 0%, #2c3e50 100%)"
+      },
+      {
+        id: "intothebreach",
+        category: "전략 & 로그",
+        title: "인투 더 브리치 (Into the Breach)",
+        tags: ["전략", "턴제", "퍼즐", "로봇"],
+        matchKeywords: ["인투더브리치", "로봇 퍼즐", "외계 벌레", "시간 여행", "8x8 체스판", "Fristl", "솔로 전용", "싱글"],
+        description: "시간을 되돌리며 외계 괴물로부터 인류를 구하는 미니멀 전략 퍼즐 게임입니다. 로봇(메카)을 조종하여 피해를 최소화하는 정교한 턴제 플레이가 펼쳐집니다.",
+        price: "₩16,500",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/590380/Into_the_Breach/",
+        icon: "fa-solid fa-chess-board",
+        gradient: "linear-gradient(135deg, #34495e 0%, #16a085 100%)"
+      },
+      {
+        id: "loophero",
+        category: "전략 & 로그",
+        title: "루프 히어로 (Loop Hero)",
+        tags: ["로그라이크", "카드", "자동사냥", "도트"],
+        matchKeywords: ["루프 히어로", "뺑뺑이", "방치형", "덱 빌딩", "타일 배치", "기억 상실", "도트 로그라이크", "솔로 전용", "싱글"],
+        description: "끝없는 루프(순환) 속에 갇힌 세상을 재건하는 방치형 전략 로그라이크입니다. 영웅이 지나갈 경로에 타일과 카드를 배치하여 자원을 채집하세요.",
+        price: "₩16,500",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/1282730/Loop_Hero/",
+        icon: "fa-solid fa-rotate-left",
+        gradient: "linear-gradient(135deg, #2c3e50 0%, #000000 100%)"
+      },
+      {
+        id: "stardew",
+        category: "인디 & 캐주얼",
+        title: "스타듀 밸리 (Stardew Valley)",
+        tags: ["힐링", "농사", "시뮬레이션", "도트"],
+        matchKeywords: ["힐링", "농사", "귀여운", "펠리칸 마을", "낚시", "잔잔한", "평화로운", "스타듀밸리", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "할아버지로부터 물려받은 낡은 농장을 일구며 농작물을 재배하고, 가축을 기르고, 마을 주민들과 인연을 맺으며 여유로운 시골 삶을 즐기는 농업 힐링 RPG입니다.",
+        price: "₩16,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/413150/Stardew_Valley/",
+        icon: "fa-solid fa-cow",
+        gradient: "linear-gradient(135deg, #2ecc71 0%, #27ae60 100%)"
+      },
+      {
+        id: "davethediver",
+        category: "인디 & 캐주얼",
+        title: "데이브 더 다이버 (DAVE THE DIVER)",
+        tags: ["힐링", "바다", "초밥집 경영", "도트"],
+        matchKeywords: ["데이브더다이버", "초밥집", "스시", "작살", "심해", "물고기 잡기", "경영 시뮬", "민우", "솔로 전용", "싱글"],
+        description: "낮에는 작살로 물고기를 잡고 밤에는 초밥집을 운영하는 하이브리드 해양 어드벤처 게임입니다. 유쾌한 캐릭터들과 신비로운 심해 모험을 떠나보세요.",
+        price: "₩24,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/1868140/DAVE_THE_DIVER/",
+        icon: "fa-solid fa-fish-fins",
+        gradient: "linear-gradient(135deg, #1abc9c 0%, #f1c40f 100%)"
+      },
+      {
+        id: "ittakestwo",
+        category: "인디 & 캐주얼",
+        title: "잇 테이크 투 (It Takes Two)",
+        tags: ["협동", "어드벤처", "플랫포머", "2인전용"],
+        matchKeywords: ["2인용", "둘이서", "협동", "스토리 좋은", "잇 테익스 투", "커플 게임", "우정 게임", "명작", "멀티", "멀티 중심 (2인 필수)"],
+        description: "인형으로 변해버린 부부 코디와 메이가 되어 서로 협력하며 마법 같은 세계를 헤쳐나가는 2인 전용 역동적 플랫폼 어드벤처 게임입니다.",
+        price: "₩44,000",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/1426210/It_Takes_Two/",
+        icon: "fa-solid fa-heart-pulse",
+        gradient: "linear-gradient(135deg, #e84393 0%, #6c5ce7 100%)"
+      },
+      {
+        id: "portal2",
+        category: "인디 & 캐주얼",
+        title: "포탈 2 (Portal 2)",
+        tags: ["퍼즐", "SF", "스토리", "코옵"],
+        matchKeywords: ["포탈", "글래도스", "포탈건", "공간 왜곡", "퍼즐 게임", "협동 퍼즐", "밸브", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "포탈건을 쏴서 차원 관문을 열어 탈출하는 물리학 기반의 퍼즐 게임 명작입니다. AI 글래도스의 유머와 탄탄한 협동 코옵 캠페인이 기다립니다.",
+        price: "₩11,600",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/620/Portal_2/",
+        icon: "fa-solid fa-door-open",
+        gradient: "linear-gradient(135deg, #3498db 0%, #2980b9 100%)"
+      },
+      {
+        id: "vampiresurvivors",
+        category: "인디 & 캐주얼",
+        title: "뱀파이어 서바이벌즈 (Vampire Survivors)",
+        tags: ["로그라이크", "액션", "탄막", "도트"],
+        matchKeywords: ["뱀서", "뱀파이어 서바이벌", "자동 공격", "핵앤슬래시", "마늘", "도트 액션", "중독성", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "수천 마리의 괴물 속에서 살아남아야 하는 캐주얼 로그라이크 슈팅 게임입니다. 무기와 아이템을 파괴적으로 진화시켜 화면을 뒤덮어 버리세요.",
+        price: "₩4,900",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/1794680/Vampire_Survivors/",
+        icon: "fa-solid fa-skull",
+        gradient: "linear-gradient(135deg, #c0392b 0%, #111111 100%)"
+      },
+      {
+        id: "amongus",
+        category: "인디 & 캐주얼",
+        title: "어몽 어스 (Among Us)",
+        tags: ["마피아", "멀티플레이어", "캐주얼", "심리전"],
+        matchKeywords: ["어몽어스", "임포스터", "시민", "마피아 게임", "벤트", "킬", "시체 신고", "우정 파괴", "멀티플레이 중심", "멀티"],
+        description: "우주선 안에서 펼쳐지는 멀티플레이 마피아 게임입니다. 임포스터의 파괴 공작을 막고 미션을 수행하거나, 범인을 추리해 투표로 방출하세요.",
+        price: "₩5,500",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/945360/Among_Us/",
+        icon: "fa-solid fa-user-astronaut",
+        gradient: "linear-gradient(135deg, #e74c3c 0%, #34495e 100%)"
+      },
+      {
+        id: "fallguys",
+        category: "인디 & 캐주얼",
+        title: "폴 가이즈 (Fall Guys)",
+        tags: ["멀티플레이어", "파티", "장애물", "캐주얼"],
+        matchKeywords: ["폴가이즈", "젤리빈", "서바이벌", "장애물 달리기", "꼬리 잡기", "멀티플레이 중심", "멀티"],
+        description: "최대 60명의 플레이어가 우스꽝스러운 장애물 코스를 달리며 생존 경쟁을 벌이는 파티 배틀로얄 게임입니다. 귀여운 젤리빈들을 낙사로부터 구하세요.",
+        price: "무료",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/1097150/Fall_Guys/",
+        icon: "fa-solid fa-crown",
+        gradient: "linear-gradient(135deg, #e84393 0%, #f1c40f 100%)"
+      },
+      {
+        id: "undertale",
+        category: "인디 & 캐주얼",
+        title: "언더테일 (Undertale)",
+        tags: ["RPG", "도트", "스토리", "선택"],
+        matchKeywords: ["언더테일", "샌즈", "파피루스", "의지", "몰살", "불살", "도트 RPG", "스토리 좋은", "솔로 전용", "싱글"],
+        description: "아무도 죽일 필요가 없는 친절한 RPG입니다. 괴물들이 갇힌 지하 세계에 떨어진 인간 아이가 되어 평화의 길 또는 몰살의 길을 선택하세요.",
+        price: "₩10,500",
+        rating: "압도적으로 긍정적",
+        ratingClass: "overwhelmingly-positive",
+        url: "https://store.steampowered.com/app/391540/Undertale/",
+        icon: "fa-solid fa-heart",
+        gradient: "linear-gradient(135deg, #9b59b6 0%, #000000 100%)"
+      },
+      {
+        id: "goosegooseduck",
+        category: "인디 & 캐주얼",
+        title: "구스구스덕 (덕몽어스) (Goose Goose Duck)",
+        tags: ["마피아", "멀티플레이어", "캐주얼", "무료"],
+        matchKeywords: ["구스구스덕", "덕몽어스", "거위", "오리", "마피아 게임", "직업 다양", "무료 마피아", "멀티플레이 중심", "멀티"],
+        description: "거위들 사이에 숨어든 배신자 오리를 찾아내는 마피아 형식의 게임입니다. 수많은 독특한 직업과 특수 능력으로 예측 불허의 상황을 헤쳐나가세요.",
+        price: "무료",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/1568590/Goose_Goose_Duck/",
+        icon: "fa-solid fa-crow",
+        gradient: "linear-gradient(135deg, #f1c40f 0%, #f39c12 100%)"
+      },
+      {
+        id: "nms",
+        category: "생존 & 시뮬",
+        title: "노 맨즈 스카이 (No Man's Sky)",
+        tags: ["우주", "생존", "오픈월드", "탐험"],
+        matchKeywords: ["우주", "생존", "행성", "탐험", "비행선", "SF", "채광", "외계인", "샌드박스", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "무한한 우주와 셀 수 없이 많은 독특한 행성들을 탐험하며, 자원을 채집하고 자신만의 기지와 우주선을 업그레이드하여 살아남는 우주 샌드박스 게임입니다.",
+        price: "₩60,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/275850/No_Mans_Sky/",
+        icon: "fa-solid fa-rocket",
+        gradient: "linear-gradient(135deg, #9b59b6 0%, #2980b9 100%)"
+      },
+      {
+        id: "astroneer",
+        category: "생존 & 시뮬",
+        title: "아스트로니어 (ASTRONEER)",
+        tags: ["우주", "생존", "협동", "샌드박스"],
+        matchKeywords: ["우주", "생존", "아스트로니어", "행성 개척", "아기자기한 우주", "자원 수집", "친구랑", "멀티", "솔로 & 멀티 가능", "싱글"],
+        description: "25세기 우주 개척 시대, 미지의 외계 행성을 탐험하며 지형을 마음대로 변형시키고 기지를 건설하며 우주 생존 기술을 발전시키는 샌드박스 게임입니다.",
+        price: "₩31,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/361420/ASTRONEER/",
+        icon: "fa-solid fa-user-astronaut",
+        gradient: "linear-gradient(135deg, #e67e22 0%, #d35400 100%)"
+      },
+      {
+        id: "overcooked2",
+        category: "인디 & 캐주얼",
+        title: "오버쿡드 2 (Overcooked! 2)",
+        tags: ["캐주얼", "멀티플레이어", "협동", "요리"],
+        matchKeywords: ["요리 게임", "친구와 협동", "우정 파괴", "오버쿡드", "정신없는", "파티 게임", "멀티", "우정파괴", "솔로 & 멀티 가능"],
+        description: "불타는 주방에서 친구들과 힘을 합쳐 밀려드는 주문에 맞춰 음식을 조리하고 서빙해야 하는 혼란 가득한 협동 요리 액션 게임입니다.",
+        price: "₩26,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/728880/Overcooked_2/",
+        icon: "fa-solid fa-utensils",
+        gradient: "linear-gradient(135deg, #e74c3c 0%, #f39c12 100%)"
+      },
+      {
+        id: "darksouls3",
+        category: "액션 & RPG",
+        title: "다크 소울 III (DARK SOULS III)",
+        tags: ["소울류", "어려운 RPG", "액션", "다크판타지"],
+        matchKeywords: ["다크 소울", "소울류", "어려운 게임", "유다희", "피지컬", "어두운 분위기", "프롬소프트", "보스전", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "불의 시대가 저물어가는 세상에서 재의 귀인이 되어 강력한 장작의 왕들을 쓰러뜨리는 다크 판타지 액션 RPG의 대명사입니다.",
+        price: "₩49,800",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/379720/DARK_SOULS_III/",
+        icon: "fa-solid fa-ghost",
+        gradient: "linear-gradient(135deg, #34495e 0%, #000000 100%)"
+      },
+      {
+        id: "dbd",
+        category: "액션 & RPG",
+        title: "데드 바이 데이라이트 (Dead by Daylight)",
+        tags: ["생존", "공포", "멀티플레이어", "액션"],
+        matchKeywords: ["데바데", "숨바꼭질", "술래잡기", "공포 게임", "살인마", "발전기", "생존마", "솔로 & 멀티 가능", "싱글", "멀티"],
+        description: "한 명의 살인마와 네 명의 생존자가 대립하여 발전기를 고쳐 탈출하거나 생존자들을 갈고리에 걸어 희생시켜야 하는 4대1 비대칭 공포 게임입니다.",
+        price: "₩23,000",
+        rating: "매우 긍정적",
+        ratingClass: "very-positive",
+        url: "https://store.steampowered.com/app/381210/Dead_by_Daylight/",
+        icon: "fa-solid fa-masks-theater",
+        gradient: "linear-gradient(135deg, #7f8c8d 0%, #c0392b 100%)"
+      }
+    ]
+// 2. DOM Elements
+    const searchInput = document.getElementById("search-input");
+    const searchBtn = document.getElementById("search-btn");
+    const resultsGrid = document.getElementById("results-grid");
+    const chipsWrapper = document.getElementById("chips-wrapper");
+    const loader = document.getElementById("loader");
+    const noResults = document.getElementById("no-results");
+    const resultsHeader = document.getElementById("results-header");
+    const resultsCount = document.getElementById("results-count");
+    const resetBtn = document.getElementById("reset-search-btn");
+
+    // 3. Initial Setup & Event Listeners
+    document.addEventListener("DOMContentLoaded", () => {
+      // 초기 화면 설정: 전체 인기 게임 목록 렌더링
+      showFeaturedGames();
+      
+      // 검색 버튼 클릭 이벤트
+      searchBtn.addEventListener("click", handleSearch);
+      
+      // 검색창 엔터키 이벤트
+      searchInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          handleSearch();
+        }
+      });
+
+      // 추천 키워드 칩 클릭 이벤트
+      chipsWrapper.addEventListener("click", (e) => {
+        const chip = e.target.closest(".tag-chip");
+        if (!chip) return;
+        
+        const isActive = chip.classList.contains("active");
+        
+        // 모든 칩의 활성화 클래스 제거
+        document.querySelectorAll(".tag-chip").forEach(c => c.classList.remove("active"));
+        
+        if (isActive) {
+          // 이미 활성화된 칩을 다시 누르면 검색 조건 초기화
+          searchInput.value = "";
+          showFeaturedGames();
+        } else {
+          // 칩 활성화 상태 적용
+          chip.classList.add("active");
+          
+          // 카테고리 필터링 실행
+          const category = chip.dataset.category;
+          searchInput.value = "";
+          showCategoryGames(category);
+        }
+      });
+
+      // 결과 없음 리셋 버튼 클릭 이벤트
+      resetBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        document.querySelectorAll(".tag-chip").forEach(c => c.classList.remove("active"));
+        showFeaturedGames();
+      });
+    });
+
+    // 4. Default Featured/Initial Games Rendering
+    function showFeaturedGames() {
+      resultsHeader.style.display = "flex";
+      resultsCount.textContent = "전체 55개 인기 게임 목록";
+      noResults.style.display = "none";
+      
+      // 스팀 평가 가중치 순으로 정렬하여 전체 리스트 노출
+      const featured = [...GAMES_DATABASE].sort((a, b) => {
+        const ratingWeight = { "overwhelmingly-positive": 3, "very-positive": 2, "mixed": 1 };
+        return ratingWeight[b.ratingClass] - ratingWeight[a.ratingClass];
+      });
+      
+      renderGames(featured, false); // false = 일반 렌더링 (매칭도 바 숨김)
+    }
+
+
+    // 4-B. Category Filter Rendering
+    function showCategoryGames(category) {
+      resultsHeader.style.display = "flex";
+      const filtered = [...GAMES_DATABASE].filter(g => g.category === category);
+      const catLabel = category;
+      resultsCount.textContent = catLabel + " — " + filtered.length + "개 게임";
+      noResults.style.display = "none";
+      renderGames(filtered, false);
+    }
+
+    // 5. Search Trigger & UX Handling
+    function handleSearch() {
+      const rawQuery = searchInput.value.trim();
+      
+      if (!rawQuery) {
+        document.querySelectorAll(".tag-chip").forEach(c => c.classList.remove("active"));
+        showFeaturedGames();
+        return;
+      }
+
+      // 카테고리 칩은 직접 클릭으로만 활성화 (검색창 입력 시 칩 비활성화)
+      document.querySelectorAll(".tag-chip").forEach(c => c.classList.remove("active"));
+
+      // 로딩 애니메이션 노출 & 결과 목록 초기화
+      resultsGrid.style.opacity = "0";
+      resultsHeader.style.display = "none";
+      noResults.style.display = "none";
+      loader.style.display = "flex";
+
+      // 600ms 동안 가상 AI 매칭 엔진의 분석 과정 연출 (Premium UX)
+      setTimeout(() => {
+        loader.style.display = "none";
+        
+        const matchedResults = matchEngine(rawQuery);
+        
+        if (matchedResults.length === 0) {
+          resultsGrid.innerHTML = "";
+          noResults.style.display = "block";
+        } else {
+          resultsHeader.style.display = "flex";
+          resultsCount.textContent = `가장 일치하는 스팀 게임 ${matchedResults.length}개 추천`;
+          renderGames(matchedResults, true);
+        }
+        resultsGrid.style.opacity = "1";
+      }, 600);
+    }
+
+    // 6. Natural Language & Hardcoded Rule Matching Engine
+    function matchEngine(query) {
+      const normalizedQuery = query.toLowerCase().replace(/[#?,.!\-_]/g, " ").trim();
+      const queryWords = normalizedQuery.split(/\s+/).filter(w => w.length > 0);
+      
+      if (queryWords.length === 0) return [];
+
+      const results = GAMES_DATABASE.map(game => {
+        let score = 0;
+        let matchedTerms = [];
+        
+        // --- 1. 스팀 고정 매칭 및 핵심 가중치 규칙 적용 ---
+        
+        // (A) "들판 위 총" 또는 "배틀로얄" -> 배틀그라운드(pubg) 최상단 노출
+        if (game.id === "pubg") {
+          if (
+            normalizedQuery.includes("들판 위 총") || 
+            normalizedQuery.includes("들판위총") || 
+            (normalizedQuery.includes("들판") && normalizedQuery.includes("총")) ||
+            normalizedQuery.includes("배틀로얄") ||
+            normalizedQuery.includes("배틀 로얄")
+          ) {
+            score += 20000;
+            matchedTerms.push(normalizedQuery.includes("배틀로얄") || normalizedQuery.includes("배틀 로얄") ? "배틀로얄" : "들판 위 총");
+          }
+        }
+        
+        // (B) "문명" 또는 "전략게임" -> 문명 6(civ6) 최상단 노출
+        if (game.id === "civ6") {
+          if (
+            normalizedQuery.includes("문명") || 
+            normalizedQuery.includes("전략게임") || 
+            normalizedQuery.includes("전략 게임")
+          ) {
+            score += 20000;
+            matchedTerms.push(normalizedQuery.includes("문명") ? "문명" : "전략게임");
+          }
+        }
+        
+        // (C) "우주 생존" -> 노 맨즈 스카이(nms) 최상단 노출 (아스트로니어 및 타 우주게임은 하위 순위 배치)
+        if (game.id === "nms") {
+          if (
+            normalizedQuery.includes("우주 생존") || 
+            normalizedQuery.includes("우주생존") ||
+            (normalizedQuery.includes("우주") && normalizedQuery.includes("생존"))
+          ) {
+            score += 20000;
+            matchedTerms.push("우주 생존");
+          }
+        } else if (game.id === "astroneer" || game.id === "subnautica") {
+          if (
+            normalizedQuery.includes("우주 생존") || 
+            normalizedQuery.includes("우주생존") ||
+            (normalizedQuery.includes("우주") && normalizedQuery.includes("생존"))
+          ) {
+            score += 8000; // 상대적으로 낮은 가중치 부여
+            matchedTerms.push("우주 생존");
+          }
+        }
+        
+        // (D) "소울류" -> 엘든 링(eldenring) 최상단 노출 (다크소울 등은 하위 순위 배치)
+        if (game.id === "eldenring") {
+          if (
+            normalizedQuery.includes("소울류") || 
+            normalizedQuery.includes("소울")
+          ) {
+            score += 20000;
+            matchedTerms.push("소울류");
+          }
+        } else if (game.id === "darksouls3" || game.id === "hollowknight") {
+          if (
+            normalizedQuery.includes("소울류") || 
+            normalizedQuery.includes("소울")
+          ) {
+            score += 8000; // 상대적으로 낮은 가중치 부여
+            matchedTerms.push("소울류");
+          }
+        }
+
+        // --- 2. 일반 토큰 매칭 알고리즘 (유사도 측정) ---
+
+        // (A) 타이틀 매치 — 강화된 게임명 직접 검색 지원
+        const titleFull  = game.title.toLowerCase();
+        // 한글 제목 부분: "게임명 (영문명)" 형식에서 앞 부분
+        const titleKo    = titleFull.split(" (")[0].trim();
+        // 영문 제목 부분: 괄호 안의 영문명
+        const titleEnMatch = game.title.match(/\(([^)]+)\)/);
+        const titleEn    = titleEnMatch ? titleEnMatch[1].toLowerCase() : "";
+        // 공백 제거 버전 (붙여쓰기 검색 지원: "사이버펑크2077", "엘든링")
+        const titleKoNospace = titleKo.replace(/\s+/g, "");
+        const titleEnNospace = titleEn.replace(/\s+/g, "");
+        const queryNospace   = normalizedQuery.replace(/\s+/g, "");
+        const gameShortName  = game.title.split(" (")[0]; // 한글 원본 (표시용)
+
+        // 완전 일치 or 전체 타이틀 포함 → 최고 우선순위
+        if (titleKo === normalizedQuery || titleEn === normalizedQuery ||
+            titleFull === normalizedQuery) {
+          score += 15000;
+          matchedTerms.push(gameShortName);
+        }
+        // 공백 없는 완전 일치 (예: "엘든링", "cyberpunk2077")
+        else if (titleKoNospace === queryNospace || titleEnNospace === queryNospace) {
+          score += 14000;
+          matchedTerms.push(gameShortName);
+        }
+        // 타이틀 시작 부분과 일치 (예: "사이버펑크" → "사이버펑크 2077")
+        else if (titleKo.startsWith(normalizedQuery) || titleEn.startsWith(normalizedQuery) ||
+                 titleKoNospace.startsWith(queryNospace) || titleEnNospace.startsWith(queryNospace)) {
+          score += 12000;
+          matchedTerms.push(gameShortName);
+        }
+        // 타이틀에 쿼리 포함 (부분 일치)
+        else if (titleKo.includes(normalizedQuery) || titleEn.includes(normalizedQuery) ||
+                 titleKoNospace.includes(queryNospace) || titleEnNospace.includes(queryNospace)) {
+          score += 10000;
+          matchedTerms.push(gameShortName);
+        }
+        // 단어 단위 부분 일치
+        else {
+          let wordHits = 0;
+          queryWords.forEach(word => {
+            if (word.length < 2) return;
+            if (titleKo.includes(word) || titleEn.includes(word)) {
+              wordHits++;
+              score += 500;
+              if (!matchedTerms.includes(gameShortName)) matchedTerms.push(gameShortName);
+            }
+          });
+        }
+
+        // (B) 매칭 키워드 매치
+        game.matchKeywords.forEach(keyword => {
+          const kw = keyword.toLowerCase();
+          if (normalizedQuery.includes(kw)) {
+            score += 500;
+            if (!matchedTerms.includes(keyword)) matchedTerms.push(keyword);
+          }
+          queryWords.forEach(word => {
+            if (kw.includes(word) && word.length > 1) {
+              score += 200;
+              if (!matchedTerms.includes(keyword)) matchedTerms.push(keyword);
+            }
+          });
+        });
+
+        // (C) 태그 매치
+        game.tags.forEach(tag => {
+          const tagLower = tag.toLowerCase();
+          if (normalizedQuery.includes(tagLower)) {
+            score += 600;
+            if (!matchedTerms.includes(`#${tag}`)) matchedTerms.push(`#${tag}`);
+          }
+          queryWords.forEach(word => {
+            if (tagLower.includes(word)) {
+              score += 250;
+              if (!matchedTerms.includes(`#${tag}`)) matchedTerms.push(`#${tag}`);
+            }
+          });
+        });
+
+        // (D) 설명문 형태소 분석 매치 (낮은 가중치)
+        const descLower = game.description.toLowerCase();
+        queryWords.forEach(word => {
+          if (descLower.includes(word) && word.length > 1) {
+            score += 100;
+            if (!matchedTerms.includes(word) && matchedTerms.length < 5) matchedTerms.push(word);
+          }
+        });
+
+        const uniqueMatches = [...new Set(matchedTerms)].filter(term => term.length > 1);
+
+        return {
+          ...game,
+          score: score,
+          matchedTerms: uniqueMatches
+        };
+      });
+
+      // 점수가 0 이상인 항목만 내림차순 정렬
+      let filteredResults = results
+        .filter(game => game.score > 0)
+        .sort((a, b) => b.score - a.score);
+
+      // 토큰 일치가 전혀 없는 경우, Typo/자소 매칭을 보완하기 위한 Character-level 자카드 유사도 간이 처리
+      if (filteredResults.length === 0) {
+        // 단어 길이가 너무 짧으면(2글자 이하) 노이즈 방지를 위해 퍼지 매칭을 배제합니다.
+        if (normalizedQuery.length > 2) {
+          const fuzzyResults = results.map(game => {
+            let charMatchCount = 0;
+            const cleanInput = normalizedQuery.replace(/\s+/g, "");
+            const targetText = (game.title + game.tags.join("") + game.matchKeywords.join("")).toLowerCase();
+            
+            for (let char of cleanInput) {
+              if (targetText.includes(char)) {
+                charMatchCount++;
+              }
+            }
+            
+            const matchRatio = charMatchCount / Math.max(1, cleanInput.length);
+            
+            return {
+              ...game,
+              score: matchRatio * 300, // 최대 300점 부여 (약한 매칭으로 분류)
+              matchedTerms: matchRatio > 0.6 ? ["유사 키워드"] : []
+            };
+          });
+          
+          filteredResults = fuzzyResults
+            .filter(game => game.score >= 180) // 최소 60% 이상의 글자가 매칭되어야 매칭으로 인정
+            .sort((a, b) => b.score - a.score);
+        }
+      }
+
+      // 최종 결과를 디스플레이용 백분율로 정밀 맵핑 (절대 강도 반영)
+      if (filteredResults.length > 0) {
+        const maxScore = Math.max(...filteredResults.map(g => g.score));
+        filteredResults = filteredResults.map(game => {
+          let percent = 50;
+          if (maxScore >= 10000) {
+            // 1. 고정 가중치 룰 매칭 (완벽 매치): 95% ~ 99%
+            percent = Math.round(95 + (game.score / maxScore) * 4);
+          } else if (maxScore >= 1000) {
+            // 2. 강한 매칭 (타이틀/태그 직접 매치): 80% ~ 94%
+            percent = Math.round(80 + (game.score / maxScore) * 14);
+          } else if (maxScore >= 500) {
+            // 3. 중간 매칭 (키워드/일부 단어 매치): 50% ~ 79%
+            percent = Math.round(50 + (game.score / maxScore) * 29);
+          } else {
+            // 4. 약한 매칭 (퍼지/글자 일부 매치): 15% ~ 45%
+            percent = Math.round(15 + (game.score / maxScore) * 30);
+          }
+          return {
+            ...game,
+            matchPercentage: Math.min(percent, 99)
+          };
+        });
+      }
+
+      // 요구사항에 맞춰 상위 스팀 게임 3개만 추천
+      return filteredResults.slice(0, 3);
+    }
+
+    // 7. Render Game Cards in Grid
+    function renderGames(games, isSearchResult = false) {
+      resultsGrid.innerHTML = "";
+      
+      games.forEach((game, index) => {
+        const card = document.createElement("div");
+        card.className = "game-card";
+        // 각 카드에 순차적 딜레이를 주어 부드럽게 페이드인
+        card.style.animationDelay = `${index * 0.08}s`;
+        
+        let ratingBadgeClass = "";
+        if (game.ratingClass === "overwhelmingly-positive") {
+          ratingBadgeClass = "overwhelmingly-positive";
+        } else if (game.ratingClass === "very-positive") {
+          ratingBadgeClass = "very-positive";
+        } else {
+          ratingBadgeClass = "mixed";
+        }
+
+        // 매칭 이유(Match Reason) 빌드
+        let matchReasonHTML = "";
+        if (isSearchResult) {
+          const termsList = game.matchedTerms.slice(0, 3).map(t => `<strong>${t}</strong>`).join(", ");
+          const shortName = game.title.split(" (")[0];
+          
+          // 게임명 직접 검색 여부 판단 (score가 10000 이상 = 타이틀 히트)
+          const isTitleSearch = game.score >= 10000 || 
+            (game.matchedTerms.length > 0 && game.matchedTerms[0] === shortName);
+
+          // 특정 시나리오 전용 설명 고도화
+          if (isTitleSearch && !termsList.includes("배틀로얄") && !termsList.includes("들판") &&
+              !termsList.includes("소울") && !termsList.includes("문명") && !termsList.includes("우주")) {
+            matchReasonHTML = `<i class="fa-solid fa-magnifying-glass"></i> <strong>'${shortName}'</strong>을(를) 게임 이름으로 직접 검색하셨습니다. 스팀 상점에서 바로 확인해 보세요!`;
+          } else if (game.id === "pubg" && (termsList.includes("들판") || termsList.includes("배틀로얄") || termsList.includes("들판 위 총"))) {
+            matchReasonHTML = `<i class="fa-solid fa-fire-flame-simple"></i> 입력하신 묘사 <strong>'들판 위 총'</strong>과 가장 부합하는 정통 배틀로얄 전장입니다.`;
+          } else if (game.id === "civ6" && (termsList.includes("문명") || termsList.includes("전략"))) {
+            matchReasonHTML = `<i class="fa-solid fa-hourglass-half"></i> <strong>'문명'</strong>과 <strong>'전략게임'</strong> 매니아를 위한 타임머신 게임의 끝판왕입니다.`;
+          } else if (game.id === "nms" && (termsList.includes("우주") || termsList.includes("생존"))) {
+            matchReasonHTML = `<i class="fa-solid fa-user-astronaut"></i> 광활한 <strong>우주 탐사</strong>와 극한의 <strong>생존</strong> 시스템을 만족하는 최고의 샌드박스입니다.`;
+          } else if (game.id === "eldenring" && (termsList.includes("소울") || termsList.includes("어려운") || termsList.includes("소울류"))) {
+            matchReasonHTML = `<i class="fa-solid fa-skull-crossbones"></i> 높은 난이도의 전투와 모험이 가득한 오픈월드 <strong>다크 판타지</strong> 소울류 대작입니다.`;
+          } else if (termsList) {
+            matchReasonHTML = `<i class="fa-solid fa-circle-check"></i> 입력하신 검색 키워드 (${termsList})가 게임의 태그 및 핵심 특징과 매칭되었습니다.`;
+          } else {
+            matchReasonHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> 자연어 설명 문맥 분석 결과, 해당 게임의 시스템과 매칭도가 높습니다.`;
+          }
+        } else {
+          matchReasonHTML = `<i class="fa-solid fa-award"></i> 스팀에서 가장 우수한 평가를 받고 있는 검증된 대표 인기작입니다.`;
+        }
+
+        // 카드 상단 비주얼 영역 (그라데이션 및 스팀 매칭률 표시)
+        const capsuleHTML = `
+          <div class="game-visual-banner" style="background: ${game.gradient};">
+            <div class="game-visual-bg" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6));"></div>
+            <i class="${game.icon} game-logo-art"></i>
+            ${isSearchResult ? `<div class="match-score-badge">${game.matchPercentage}% 매칭</div>` : ""}
+            <div class="game-visual-overlay"></div>
+          </div>
+        `;
+
+        const tagsHTML = game.tags.map(t => `<span class="game-tag-item">#${t}</span>`).join("");
+
+        // 검색 시에만 하단 매칭도 채우기 바 시각화
+        const scoreBarHTML = isSearchResult ? `
+          <div class="match-score-bar-bg" title="매칭 유사도: ${game.matchPercentage}%">
+            <div class="match-score-bar-fill" style="width: ${game.matchPercentage}%"></div>
+          </div>
+        ` : "";
+
+        card.innerHTML = `
+          ${capsuleHTML}
+          <div class="game-info-container">
+            <div class="game-title-row">
+              <h3 class="game-title">${game.title}</h3>
+              <span class="game-rating-badge ${ratingBadgeClass}">${game.rating}</span>
+            </div>
+            <div class="game-tags-list">
+              ${tagsHTML}
+            </div>
+            <div class="game-match-reason-box">
+              ${matchReasonHTML}
+            </div>
+            ${scoreBarHTML}
+            <div class="game-card-footer">
+              <span class="game-price-tag ${game.price === "무료" ? "free" : ""}">${game.price}</span>
+              <a href="${game.url}" target="_blank" rel="noopener noreferrer" class="steam-store-link">
+                스팀 상점 이동 <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </a>
+            </div>
+          </div>
+        `;
+
+        resultsGrid.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
