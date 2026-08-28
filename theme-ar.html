@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>발표자 뽑기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .class-selector {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        select {
+            padding: 12px 20px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 16px;
+            min-width: 200px;
+        }
+
+        .main-stage {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 50px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .draw-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.5em;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .draw-button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .draw-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .card-container {
+            perspective: 1500px;
+            width: 100%;
+            max-width: 500px;
+            display: none;
+        }
+
+        .card-container.show {
+            display: block;
+        }
+
+        .scroll-card {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .scroll-wrapper {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: 4px solid #667eea;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .scroll-left, .scroll-right {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 10;
+            transition: transform 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .scroll-left {
+            left: 0;
+            transform-origin: right center;
+            border-right: 2px solid #764ba2;
+        }
+
+        .scroll-right {
+            right: 0;
+            transform-origin: left center;
+            border-left: 2px solid #764ba2;
+        }
+
+        .scroll-wrapper.opened .scroll-left {
+            transform: translateX(-100%);
+        }
+
+        .scroll-wrapper.opened .scroll-right {
+            transform: translateX(100%);
+        }
+
+        .card-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.5s ease 1s;
+        }
+
+        .scroll-wrapper.opened .card-content {
+            opacity: 1;
+        }
+
+        .student-number {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .student-name {
+            font-size: 2.5em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .effect-announcement {
+            text-align: center;
+            margin-top: 40px;
+            display: none;
+        }
+
+        .effect-announcement.show {
+            display: block;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        .effect-title {
+            font-size: 2.5em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .effect-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .effect-name {
+            font-size: 2em;
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .effect-desc {
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        .transformation {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .transformation.show {
+            display: flex;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .transform-student {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .transform-arrow {
+            font-size: 3em;
+            color: #667eea;
+        }
+
+        .final-result {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .final-result.show {
+            display: block;
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        .final-title {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .final-student {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .final-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .final-name {
+            font-size: 2em;
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 30px;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .main-stage {
+                padding: 30px 20px;
+            }
+
+            .student-number {
+                font-size: 3em;
+            }
+
+            .student-name {
+                font-size: 2em;
+            }
+
+            .effect-icon {
+                font-size: 4em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 발표자 뽑기</h1>
+            <p>카드를 열어 운명을 확인하세요!</p>
+        </div>
+
+        <div class="class-selector">
+            <label for="classSelect" style="margin-right: 10px; font-weight: bold;">반 선택:</label>
+            <select id="classSelect" onchange="loadStudents()">
+                <option value="">반을 선택하세요</option>
+            </select>
+        </div>
+
+        <div class="main-stage">
+            <button class="draw-button" id="drawButton" onclick="startDraw()">추첨 시작!</button>
+
+            <div class="card-container" id="cardContainer">
+                <div class="scroll-card">
+                    <div class="scroll-wrapper" id="scrollWrapper">
+                        <div class="scroll-left"></div>
+                        <div class="scroll-right"></div>
+                        <div class="card-content">
+                            <div class="student-number" id="cardNumber"></div>
+                            <div class="student-name" id="cardName"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="effect-announcement" id="effectAnnouncement">
+                <div class="effect-title">⚡ 효과 발동!</div>
+                <div class="effect-icon" id="effectIcon"></div>
+                <div class="effect-name" id="effectName"></div>
+                <div class="effect-desc" id="effectDesc"></div>
+            </div>
+
+            <div class="transformation" id="transformation">
+                <div class="transform-student" id="transformFrom"></div>
+                <div class="transform-arrow">↓</div>
+                <div class="transform-student" id="transformEffect"></div>
+                <div class="transform-arrow">↓</div>
+                <div class="transform-student" id="transformTo"></div>
+            </div>
+
+            <button class="draw-button" id="redrawButton" onclick="redraw()" style="display: none; margin-top: 30px;">🔄 다시 뽑기</button>
+            <button class="back-button" onclick="location.href='index.html'" style="margin-top: 30px;">메인으로</button>
+        </div>
+    </div>
+
+    <script>
+        let students = [];
+        let currentClass = '';
+        let isDrawing = false;
+
+        const effects = [
+            { id: 'partner', name: '짝꿍', icon: '👥', desc: '짝꿍이 발표합니다' },
+            { id: 'frontSeat', name: '앞자리', icon: '⬆️', desc: '앞자리 학생이 발표합니다' },
+            { id: 'backSeat', name: '뒷자리', icon: '⬇️', desc: '뒷자리 학생이 발표합니다' },
+            { id: 'prevNumber', name: '앞번호', icon: '◀️', desc: '앞번호 학생이 발표합니다' },
+            { id: 'nextNumber', name: '뒷번호', icon: '▶️', desc: '뒷번호 학생이 발표합니다' },
+            { id: 'randomAdd', name: '숫자 증강', icon: '🎲', desc: '번호에 랜덤 숫자가 더해집니다' },
+            { id: 'keep', name: '유지', icon: '🛡️', desc: '그대로 발표합니다' }
+        ];
+
+        window.onload = function() {
+            loadClasses();
+        };
+
+        function loadClasses() {
+            const saved = localStorage.getItem('allClasses');
+            if (saved) {
+                const allClasses = JSON.parse(saved);
+                const select = document.getElementById('classSelect');
+
+                Object.keys(allClasses).sort().forEach(className => {
+                    const option = document.createElement('option');
+                    option.value = className;
+                    option.textContent = className;
+                    select.appendChild(option);
+                });
+            }
+        }
+
+        function loadStudents() {
+            const select = document.getElementById('classSelect');
+            currentClass = select.value;
+
+            if (!currentClass) {
+                students = [];
+                return;
+            }
+
+            const saved = localStorage.getItem('allClasses');
+            if (saved) {
+                const allClasses = JSON.parse(saved);
+                const rawStudents = allClasses[currentClass] || [];
+
+                // 학생 데이터에 관계 정보 추가
+                students = rawStudents.map((s, idx) => {
+                    const num = parseInt(s.number);
+
+                    // 짝꿍 계산 (같은 줄에서 홀수-짝수 관계)
+                    let partner = null;
+                    if (num % 2 === 1) { // 홀수번
+                        partner = num + 1;
+                    } else { // 짝수번
+                        partner = num - 1;
+                    }
+
+                    return {
+                        number: num,
+                        name: s.name,
+                        partner: partner,
+                        frontSeat: idx >= 2 ? parseInt(rawStudents[idx - 2].number) : null,
+                        backSeat: idx < rawStudents.length - 2 ? parseInt(rawStudents[idx + 2].number) : null
+                    };
+                });
+            }
+
+            resetStage();
+        }
+
+        function resetStage() {
+            document.getElementById('drawButton').style.display = 'block';
+            document.getElementById('cardContainer').classList.remove('show');
+            document.getElementById('scrollWrapper').classList.remove('opened');
+            document.getElementById('effectAnnouncement').classList.remove('show');
+            document.getElementById('transformation').classList.remove('show');
+        }
+
+        async function startDraw() {
+            if (isDrawing) return;
+            if (students.length === 0) {
+                alert('먼저 반을 선택하고 학생을 등록해주세요.');
+                return;
+            }
+
+            isDrawing = true;
+            document.getElementById('drawButton').disabled = true;
+            resetStage();
+
+            // 1. 랜덤 학생 선택
+            const firstPick = students[Math.floor(Math.random() * students.length)];
+
+            // 2. 카드 표시 및 펼치기
+            document.getElementById('drawButton').style.display = 'none';
+            document.getElementById('cardContainer').classList.add('show');
+            document.getElementById('cardNumber').textContent = `${firstPick.number}번`;
+            document.getElementById('cardName').textContent = firstPick.name;
+
+            await delay(800);
+            document.getElementById('scrollWrapper').classList.add('opened');
+
+            await delay(3000);
+
+            // 3. 효과 발동
+            const selectedEffect = effects[Math.floor(Math.random() * effects.length)];
+
+            document.getElementById('effectIcon').textContent = selectedEffect.icon;
+            document.getElementById('effectName').textContent = selectedEffect.name;
+            document.getElementById('effectDesc').textContent = selectedEffect.desc;
+            document.getElementById('effectAnnouncement').classList.add('show');
+
+            await delay(3500);
+
+            // 4. 효과 계산
+            const result = calculateEffect(firstPick, selectedEffect);
+
+            // 5. 변화 과정 표시
+            document.getElementById('transformFrom').textContent = `${firstPick.number}번 ${firstPick.name}`;
+            document.getElementById('transformEffect').textContent = `⚡ ${result.effectText}`;
+            document.getElementById('transformTo').textContent = `${result.finalStudent.number}번 ${result.finalStudent.name}`;
+            document.getElementById('transformation').classList.add('show');
+
+            await delay(1500);
+
+            isDrawing = false;
+            document.getElementById('drawButton').disabled = false;
+            document.getElementById('redrawButton').style.display = 'block';
+        }
+
+        function redraw() {
+            resetStage();
+            startDraw();
+        }
+
+        function calculateEffect(firstPick, effect) {
+            let finalStudent = firstPick;
+            let effectText = effect.name;
+
+            switch(effect.id) {
+                case 'partner':
+                    finalStudent = students.find(s => s.number === firstPick.partner) || firstPick;
+                    break;
+
+                case 'frontSeat':
+                    if (firstPick.frontSeat) {
+                        finalStudent = students.find(s => s.number === firstPick.frontSeat) || firstPick;
+                    }
+                    break;
+
+                case 'backSeat':
+                    if (firstPick.backSeat) {
+                        finalStudent = students.find(s => s.number === firstPick.backSeat) || firstPick;
+                    }
+                    break;
+
+                case 'prevNumber':
+                    const prevNum = firstPick.number === 1 ? students[students.length - 1].number : firstPick.number - 1;
+                    finalStudent = students.find(s => s.number === prevNum) || firstPick;
+                    break;
+
+                case 'nextNumber':
+                    const maxNum = Math.max(...students.map(s => s.number));
+                    const nextNum = firstPick.number === maxNum ? 1 : firstPick.number + 1;
+                    finalStudent = students.find(s => s.number === nextNum) || firstPick;
+                    break;
+
+                case 'randomAdd':
+                    const randomValue = Math.floor(Math.random() * (students.length - 1)) + 1;
+                    const studentNumbers = students.map(s => s.number).sort((a, b) => a - b);
+                    const newNum = ((firstPick.number - 1 + randomValue) % students.length) + 1;
+
+                    // 가장 가까운 실제 학생 번호 찾기
+                    const closest = studentNumbers.reduce((prev, curr) => {
+                        return Math.abs(curr - newNum) < Math.abs(prev - newNum) ? curr : prev;
+                    });
+
+                    finalStudent = students.find(s => s.number === closest) || firstPick;
+                    effectText = `숫자 증강 +${randomValue}`;
+                    break;
+
+                case 'keep':
+                    finalStudent = firstPick;
+                    break;
+            }
+
+            return { finalStudent, effectText };
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>승마 경주</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .class-selector {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        select {
+            padding: 12px 20px;
+            border: 2px solid #56ab2f;
+            border-radius: 8px;
+            font-size: 16px;
+            min-width: 200px;
+        }
+
+        .racers-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .racers-title {
+            font-size: 1.5em;
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .racers-list {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .racer-card {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 12px;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+
+        .start-button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .start-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .race-track {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .race-track.show {
+            display: block;
+        }
+
+        .race-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 20px;
+        }
+
+        .race-title {
+            font-size: 1.5em;
+            color: #333;
+        }
+
+        .live-rankings {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .live-rankings h3 {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .rank-item {
+            font-size: 0.9em;
+            color: #333;
+            padding: 3px 0;
+        }
+
+        .track-lane {
+            position: relative;
+            height: 100px;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #f0f0f0 0%, #e0e0e0 50%, #f0f0f0 100%);
+            border-radius: 10px;
+            border: 2px solid #ccc;
+            overflow: visible;
+            display: flex;
+            align-items: center;
+        }
+
+        .lane-label {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            font-weight: bold;
+            color: #333;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            z-index: 5;
+        }
+
+        .finish-line {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: repeating-linear-gradient(
+                0deg,
+                black,
+                black 10px,
+                white 10px,
+                white 20px
+            );
+        }
+
+        .horse {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%) scaleX(-1);
+            font-size: 3.5em;
+            transition: left 1s linear;
+            z-index: 10;
+        }
+
+        .horse.stunned {
+            animation: stunEffect 0.5s ease-in-out;
+            filter: grayscale(100%);
+        }
+
+        .stun-indicator {
+            position: absolute;
+            left: 50%;
+            top: -20px;
+            transform: translateX(-50%) scaleX(-1);
+            font-size: 2em;
+            animation: spin 0.5s linear infinite;
+            display: none;
+        }
+
+        .horse.stunned .stun-indicator {
+            display: block;
+        }
+
+        @keyframes stunEffect {
+            0%, 100% { transform: translateY(-50%) scaleX(-1) rotate(0deg); }
+            25% { transform: translateY(-50%) scaleX(-1) rotate(-10deg); }
+            75% { transform: translateY(-50%) scaleX(-1) rotate(10deg); }
+        }
+
+        @keyframes spin {
+            from { transform: translateX(-50%) scaleX(-1) rotate(0deg); }
+            to { transform: translateX(-50%) scaleX(-1) rotate(360deg); }
+        }
+
+        .results-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .results-title {
+            font-size: 1.8em;
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.2em;
+        }
+
+        .result-item.rank-1 {
+            background: #ffd700;
+            font-weight: bold;
+        }
+
+        .result-item.rank-2 {
+            background: #c0c0c0;
+        }
+
+        .result-item.rank-3 {
+            background: #cd7f32;
+        }
+
+        .result-item.rank-4, .result-item.rank-5 {
+            background: #e0e0e0;
+        }
+
+        .result-rank {
+            font-size: 1.5em;
+            font-weight: bold;
+            min-width: 50px;
+        }
+
+        .winner-section {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .winner-section h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .winner-info {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .back-button {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto 0;
+        }
+
+        .back-button:hover {
+            background: #4b5563;
+        }
+
+        @media (max-width: 768px) {
+            .horse {
+                font-size: 2em;
+            }
+
+            .horse-info {
+                font-size: 0.8em;
+                left: 50px;
+            }
+
+            .track-lane {
+                height: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏇 승마 경주</h1>
+            <p>가장 늦게 도착하는 말의 주인이 발표자!</p>
+        </div>
+
+        <div class="class-selector">
+            <label for="classSelect" style="margin-right: 10px; font-weight: bold;">반 선택:</label>
+            <select id="classSelect" onchange="loadStudents()">
+                <option value="">반을 선택하세요</option>
+            </select>
+        </div>
+
+        <div class="racers-section" id="racersSection" style="display: none;">
+            <h2 class="racers-title">🎯 오늘의 경주자</h2>
+            <div class="racers-list" id="racersList"></div>
+            <button class="start-button" id="startButton" onclick="startRace()">경기를 시작하죠!</button>
+        </div>
+
+        <div class="race-track" id="raceTrack">
+            <div class="race-header">
+                <h2 class="race-title">경주 진행 중...</h2>
+                <div class="live-rankings">
+                    <h3>📊 현재 순위</h3>
+                    <div id="liveRankings"></div>
+                </div>
+            </div>
+            <div id="trackLanes"></div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="winner-section">
+                <h2>🎉 발표자 당첨!</h2>
+                <div class="winner-info" id="winnerInfo"></div>
+            </div>
+            <h2 class="results-title">📊 최종 순위</h2>
+            <div id="resultsList"></div>
+            <button class="start-button" onclick="startRace()" style="margin-top: 20px;">🔄 다시 뽑기</button>
+        </div>
+
+        <button class="back-button" onclick="location.href='index.html'">메인으로</button>
+    </div>
+
+    <script>
+        let students = [];
+        let currentClass = '';
+        let racers = [];
+        let raceInterval = null;
+        let positions = [];
+        let finishedRacers = [];
+        let stunnedUntil = [];
+        const FINISH_LINE = 100;
+
+        window.onload = function() {
+            loadClasses();
+        };
+
+        function loadClasses() {
+            const saved = localStorage.getItem('allClasses');
+            if (saved) {
+                const allClasses = JSON.parse(saved);
+                const select = document.getElementById('classSelect');
+
+                Object.keys(allClasses).sort().forEach(className => {
+                    const option = document.createElement('option');
+                    option.value = className;
+                    option.textContent = className;
+                    select.appendChild(option);
+                });
+            }
+        }
+
+        function loadStudents() {
+            const select = document.getElementById('classSelect');
+            currentClass = select.value;
+
+            if (!currentClass) {
+                students = [];
+                document.getElementById('racersSection').style.display = 'none';
+                return;
+            }
+
+            const saved = localStorage.getItem('allClasses');
+            if (saved) {
+                const allClasses = JSON.parse(saved);
+                students = allClasses[currentClass] || [];
+            }
+
+            if (students.length < 5) {
+                alert('경주를 위해서는 최소 5명의 학생이 필요합니다.');
+                return;
+            }
+
+            selectRandomRacers();
+        }
+
+        function selectRandomRacers() {
+            // 랜덤으로 5명 선택
+            const shuffled = [...students].sort(() => Math.random() - 0.5);
+            racers = shuffled.slice(0, 5);
+
+            // 경주자 표시
+            const racersList = document.getElementById('racersList');
+            racersList.innerHTML = racers.map(racer => `
+                <div class="racer-card">${racer.number}번 ${racer.name}</div>
+            `).join('');
+
+            document.getElementById('racersSection').style.display = 'block';
+            document.getElementById('raceTrack').classList.remove('show');
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('startButton').disabled = false;
+        }
+
+        function startRace() {
+            document.getElementById('startButton').disabled = true;
+            document.getElementById('raceTrack').classList.add('show');
+            document.getElementById('resultsSection').classList.remove('show');
+
+            // 초기화
+            positions = racers.map(() => 0);
+            finishedRacers = [];
+            stunnedUntil = racers.map(() => 0);
+
+            // 트랙 생성
+            const trackLanes = document.getElementById('trackLanes');
+            trackLanes.innerHTML = racers.map((racer, index) => `
+                <div class="track-lane">
+                    <div class="lane-label">${racer.number}번 ${racer.name}</div>
+                    <div class="finish-line"></div>
+                    <div class="horse" id="horse${index}">
+                        🐎
+                        <div class="stun-indicator">💫</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 경주 시작
+            raceInterval = setInterval(updateRace, 500);
+        }
+
+        function updateRace() {
+            let allFinished = true;
+            const currentTime = Date.now();
+
+            racers.forEach((racer, index) => {
+                if (positions[index] < FINISH_LINE) {
+                    allFinished = false;
+
+                    const horse = document.getElementById(`horse${index}`);
+
+                    // 기절 체크
+                    if (currentTime < stunnedUntil[index]) {
+                        // 아직 기절 중
+                        horse.classList.add('stunned');
+                        return;
+                    } else {
+                        horse.classList.remove('stunned');
+                    }
+
+                    // 10% 확률로 넘어짐
+                    if (Math.random() < 0.1) {
+                        const stunDuration = (Math.random() * 1.5 + 0.5) * 1000; // 0.5~2초
+                        stunnedUntil[index] = currentTime + stunDuration;
+                        horse.classList.add('stunned');
+                        return;
+                    }
+
+                    // 랜덤 속도 (1~5)
+                    const speed = Math.floor(Math.random() * 5) + 1;
+                    positions[index] = Math.min(positions[index] + speed, FINISH_LINE);
+
+                    // 말 위치 업데이트
+                    const percentage = (positions[index] / FINISH_LINE) * 95;
+                    horse.style.left = `${percentage}%`;
+
+                    // 결승선 통과 체크
+                    if (positions[index] >= FINISH_LINE && !finishedRacers.some(r => r.index === index)) {
+                        finishedRacers.push({
+                            index: index,
+                            racer: racer,
+                            rank: finishedRacers.length + 1
+                        });
+                    }
+                }
+            });
+
+            // 실시간 순위 업데이트
+            updateLiveRankings();
+
+            // 모든 말이 결승선 통과
+            if (allFinished) {
+                clearInterval(raceInterval);
+                setTimeout(showResults, 1000);
+            }
+        }
+
+        function updateLiveRankings() {
+            // 현재 위치로 순위 계산
+            const rankings = racers.map((racer, index) => ({
+                racer: racer,
+                position: positions[index],
+                finished: positions[index] >= FINISH_LINE
+            })).sort((a, b) => b.position - a.position);
+
+            const rankingsHTML = rankings.map((item, index) => `
+                <div class="rank-item">${index + 1}. ${item.racer.number}번 ${item.racer.name} ${item.finished ? '✅' : ''}</div>
+            `).join('');
+
+            document.getElementById('liveRankings').innerHTML = rankingsHTML;
+        }
+
+        function showResults() {
+            // 마지막(가장 늦게 도착한) 말이 당첨
+            const winner = finishedRacers[finishedRacers.length - 1];
+
+            document.getElementById('winnerInfo').textContent =
+                `${winner.racer.number}번 ${winner.racer.name}`;
+
+            // 순위 표시
+            const resultsList = document.getElementById('resultsList');
+            resultsList.innerHTML = finishedRacers.map((item, index) => `
+                <div class="result-item rank-${item.rank}">
+                    <div class="result-rank">${item.rank}등</div>
+                    <div>${item.racer.number}번 ${item.racer.name}</div>
+                    ${item.rank === finishedRacers.length ? ' 🎯 발표자!' : ''}
+                </div>
+            `).join('');
+
+            document.getElementById('resultsSection').classList.add('show');
+        }
+    </script>
+</body>
+</html>

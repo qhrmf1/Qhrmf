@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>타로카드 뽑기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d1b69 0%, #4a1942 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .class-selector {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .class-selector label {
+            color: white;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        select {
+            padding: 12px 20px;
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            font-size: 16px;
+            min-width: 200px;
+            background: white;
+        }
+
+        .instruction {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            perspective: 1000px;
+            margin-bottom: 40px;
+            min-height: 300px;
+        }
+
+        .card {
+            width: 120px;
+            height: 180px;
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover:not(.flipped):not(.selected) {
+            transform: translateY(-10px);
+        }
+
+        .card.selected {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(2) !important;
+            z-index: 2000;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .card.flipped {
+            transform: translate(-50%, -50%) scale(2) rotateY(180deg) !important;
+            cursor: default;
+            transition: all 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 3px solid #ffd700;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-back::before {
+            content: '🔮';
+            font-size: 3em;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .card-back::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            border: 3px solid #ffd700;
+            transform: rotateY(180deg);
+            padding: 15px;
+        }
+
+        .card-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2d1b69;
+            margin-bottom: 10px;
+        }
+
+        .card-name {
+            font-size: 1em;
+            color: #4a1942;
+            font-weight: bold;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-modal.show {
+            display: flex;
+        }
+
+        .result-content {
+            background: linear-gradient(135deg, #2d1b69 0%, #4a1942 100%);
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+            animation: modalAppear 0.5s ease-out;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-content h2 {
+            color: #ffd700;
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+        }
+
+        .result-number {
+            font-size: 4em;
+            color: white;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+        }
+
+        .result-name {
+            font-size: 2.5em;
+            color: #ffd700;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .close-button {
+            background: #ffd700;
+            color: #2d1b69;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+
+        .close-button:hover {
+            background: #ffed4e;
+            transform: scale(1.05);
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .empty-message {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.3em;
+            padding: 60px 20px;
+        }
+
+        .glow-effect {
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                width: 100px;
+                height: 150px;
+            }
+
+            .card-back::before {
+                font-size: 2em;
+            }
+
+            .result-content {
+                padding: 30px;
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔮 타로카드 뽑기</h1>
+            <p>운명의 카드를 선택하세요...</p>
+        </div>
+
+        <div class="class-selector">
+            <label for="classSelect">반 선택:</label>
+            <select id="classSelect" onchange="loadStudents()">
+                <option value="">반을 선택하세요</option>
+            </select>
+        </div>
+
+        <div class="instruction" id="instruction">
+            반을 선택하면 타로카드가 나타납니다
+        </div>
+
+        <div class="cards-container" id="cardsContainer">
+            <div class="empty-message">반을 선택해주세요</div>
+        </div>
+
+        <button class="back-button" onclick="location.href='index.html'">메인으로</button>
+    </div>
+
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <h2>운명이 선택한 발표자</h2>
+            <div class="result-number" id="resultNumber"></div>
+            <div class="result-name" id="resultName"></div>
+            <div>
+                <button class="close-button" onclick="closeModal()">확인</button>
+                <button class="close-button" onclick="redraw()">다시 뽑기</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="flipSound" preload="auto">
+        <!-- 카드 뒤집는 소리 (Web Audio API로 생성) -->
+    </audio>
+
+    <script>
+        let students = [];
+        let currentClass = '';
+        let selectedStudent = null;
+
+        window.onload = function() {
+            loadClasses();
+            createFlipSound();
+        };
+
+        function loadClasses() {
+            const saved = localStorage.getItem('allClasses');
+            if (saved) {
+                const allClasses = JSON.parse(saved);
+                const select = document.getElementById('classSelect');
+
+                Object.keys(allClasses).sort().forEach(className => {
+                    const option = document.createElement('option');
+                    option.value = className;
+                    option.textContent = className;
+                    select.appendChild(option);
+                });
+            }
+        }
+
+        function loadStudents() {
+            const select = document.getElementById('classSelect');
+            currentClass = select.value;
+
+            if (!currentClass) {
+                students = [];
+                renderCards();
+                return;
+            }
+
+            const saved = localStorage.getItem('allClasses');
+            if (saved) {
+                const allClasses = JSON.parse(saved);
+                students = allClasses[currentClass] || [];
+            }
+
+            renderCards();
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cardsContainer');
+            const instruction = document.getElementById('instruction');
+
+            if (students.length === 0) {
+                container.innerHTML = '<div class="empty-message">선택한 반에 학생이 없습니다</div>';
+                instruction.textContent = '학생 명단을 먼저 등록해주세요';
+                return;
+            }
+
+            instruction.textContent = '카드를 선택하여 발표자를 뽑으세요';
+
+            // 학생 수만큼 카드 생성
+            container.innerHTML = students.map((student, index) => `
+                <div class="card" onclick="flipCard(this, ${index})">
+                    <div class="card-face card-back"></div>
+                    <div class="card-face card-front">
+                        <div class="card-number">${student.number}</div>
+                        <div class="card-name">${student.name}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipCard(cardElement, index) {
+            // 이미 뒤집힌 카드면 무시
+            if (cardElement.classList.contains('flipped')) {
+                return;
+            }
+
+            // 효과음 재생
+            playFlipSound();
+
+            // 카드 확대
+            cardElement.classList.add('selected');
+
+            // 다른 모든 카드 숨기기
+            const allCards = document.querySelectorAll('.card');
+            allCards.forEach(card => {
+                if (card !== cardElement) {
+                    card.style.opacity = '0';
+                    card.style.pointerEvents = 'none';
+                }
+            });
+
+            // 0.8초 후 카드 뒤집기
+            setTimeout(() => {
+                cardElement.classList.add('flipped');
+            }, 800);
+
+            // 선택된 학생 정보
+            selectedStudent = students[index];
+
+            // 2.5초 후 결과 모달 표시
+            setTimeout(() => {
+                showResult();
+            }, 2500);
+        }
+
+        function showResult() {
+            document.getElementById('resultNumber').textContent = `${selectedStudent.number}번`;
+            document.getElementById('resultName').textContent = selectedStudent.name;
+            document.getElementById('resultModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('show');
+
+            // 카드 초기화
+            setTimeout(() => {
+                renderCards();
+            }, 300);
+        }
+
+        function redraw() {
+            closeModal();
+        }
+
+        // Web Audio API로 카드 뒤집는 소리 생성
+        function createFlipSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+            window.playFlipSound = function() {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.1);
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            };
+        }
+    </script>
+</body>
+</html>
